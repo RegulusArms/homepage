@@ -1117,6 +1117,22 @@
   .clocklabel.settle.level-red {
     color: #ff0000;
   }
+  .batchstatus {
+    font-family: "Impact", "Arial Black", sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: #00ffff;
+    text-shadow: 1px 1px 0 #ff00ff, 0 0 10px rgba(0,255,255,0.5);
+    margin: 2px 0 6px 0;
+  }
+  .batchstatus.lastcall {
+    color: #ff3333;
+    text-shadow: 1px 1px 0 #ffff00, 0 0 10px rgba(255,0,0,0.6);
+    animation: blinker 1s step-start infinite;
+  }
+  .batchlink { font-size: 11px; margin-top: 6px; }
+  #backlogClock .clocklabel { max-width: 340px; margin-left: auto; margin-right: auto; line-height: 1.4; }
+  #backlogClock .clocklabel.settle { animation: none; }
   @media (max-width: 620px) {
     .layout, .row, .sidebar, .mainbar { display: block; width: 100%; }
     .sidebar { margin-bottom: 10px; }
@@ -1533,6 +1549,7 @@
           <li><a href="https://pmag30customizer.regulusarms.com/" target="_blank" rel="noopener">PMag 30 Customizer</a></li>
           <li><a href="https://1911gripcustomizer.regulusarms.com/" target="_blank" rel="noopener">1911 Grip Customizer</a></li>
           <li><a href="https://custom.regulusarms.com/" target="_blank" rel="noopener">Cosmetic Items Listings</a></li>
+          <li><a href="batch-schedule.html">Batch Schedule</a></li>
           <li><a href="technology.html">Technology</a></li>
           <li><a href="nsfw.html">Adult Content Policy</a></li>
           <li><a href="other-restrictions.html">Other Restrictions</a></li>
@@ -1570,12 +1587,14 @@
           markings on metal.
         </p>
         <hr class="hr90">
-        <h2 class="section" id="backlog">CURRENT BACKLOG</h2>
+        <h2 class="section" id="backlog">BATCH STATUS</h2>
         <div class="backlogbox">
-          <div class="alarmclock" id="backlogClock">
-            <div class="bellrow">&#9200;</div>
+          <div class="alarmclock" id="backlogClock"><!-- batch clock: text per style mode is in batchThemes in the batch clock script -->
+            <div class="bellrow" id="batchIcon">&#9200;</div>
+            <div class="batchstatus" id="batchStatus">CHECKING THE PRINTER...</div>
             <div class="clockdigits" id="backlogDigits">CALCULATING...</div>
-            <div class="clocklabel" id="backlogLabel">ESTIMATED TIME UNTIL YOUR ORDER SHIPS</div>
+            <div class="clocklabel" id="backlogLabel">TIME UNTIL THE NEXT BATCH CUTOFF</div>
+            <div class="batchlink"><a href="batch-schedule.html">how batches work &raquo;</a></div>
           </div>
           <div class="alarmclock backlog-offline" id="backlogOffline" style="box-shadow:0 0 22px rgba(255,255,0,0.5);">
             <div class="xmas-snowcap xmas-only"></div>
@@ -1647,6 +1666,7 @@
             &#9889; ORDER HERE &#9889;
           </a>
         </div>
+        <p style="text-align:center; margin:0 0 14px 0;">&#128197; custom orders are made in weekly batches &mdash; <a href="batch-schedule.html">read the batch schedule</a> before you buy!</p>
         <div class="orderflow" style="display:none;"><!-- ordering update box: set style="" (remove display:none) to show again -->
           <h3>&#9733; ORDERING UPDATE &#9733;</h3>
           <p style="margin:0;">Our Square store got suspended, so we're back to running GunBroker as our primary store while we work on getting our own ordering service up and running. Details coming soon &mdash; check back here for updates. Use the <strong>ORDER HERE</strong> button above (or our <a href="https://gb.regulusarms.com" target="_blank" rel="noopener">GunBroker shop</a> directly) to order in the meantime.</p>
@@ -1678,7 +1698,7 @@
   <div class="footer">
     &copy; REGULUS ARMS &mdash; regulusarms.com &mdash; this page best experienced with the sound on<br>
     <span class="blink">UNDER CONSTRUCTION FOREVER</span> &mdash; last updated: whenever we feel like it<br>
-    <a href="technology.html">Technology</a> &mdash; <a href="nsfw.html">Adult Content Policy</a> &mdash; <a href="other-restrictions.html">Other Restrictions</a> &mdash; <a href="pgp.html">PGP Key</a>
+    <a href="batch-schedule.html">Batch Schedule</a> &mdash; <a href="technology.html">Technology</a> &mdash; <a href="nsfw.html">Adult Content Policy</a> &mdash; <a href="other-restrictions.html">Other Restrictions</a> &mdash; <a href="pgp.html">PGP Key</a>
   </div>
 </div>
 
@@ -2000,56 +2020,123 @@
   })();
 
   (function(){
+    // BATCH CLOCK: counts down to the weekly order cutoff (Friday 11:59 PM Eastern).
+    // Mon-Fri = batch open, Sat-Sun = printing (new orders go in next weekend's batch).
     var digits = document.getElementById('backlogDigits');
     var clock = document.getElementById('backlogClock');
     var label = document.getElementById('backlogLabel');
-    if (!digits || document.body.classList.contains('shop-offline') || document.body.classList.contains('shop-vacation') || document.body.classList.contains('shop-thanksgiving')) return;
+    var statusEl = document.getElementById('batchStatus');
+    var iconEl = document.getElementById('batchIcon');
+    var body = document.body;
+    if (!digits || body.classList.contains('shop-offline') || body.classList.contains('shop-vacation') || body.classList.contains('shop-thanksgiving')) return;
 
-    var steps = [
-      '4,819,203 YRS',
-      '1,204,887 YRS',
-      '392,015 YRS',
-      '84,662 YRS',
-      '17,340 YRS',
-      '3,908 YRS',
-      '742 YRS',
-      '48 MONTHS',
-      '31 MONTHS',
-      '20 WEEKS',
-      '12 WEEKS',
-      '6 WEEKS',
-      '9 DAYS',
-      '6 DAYS'
+    // Text for each style mode. The first entry whose class is on <body> wins; 'default' is the fallback.
+    // To theme a new mode, add an entry here (any field left out uses the default text).
+    var batchThemes = [
+      { mode: 'christmas-mode', icon: '&#127876;&#9200;&#127873;',
+        open: 'SANTA\'S WORKSHOP IS TAKING ORDERS', printing: 'THE ELVES ARE PRINTING &#127877;',
+        lastCall: '&#128276; LAST CALL FOR THE SLEIGH! &#128276;',
+        openLabel: 'UNTIL THE SLEIGH CUTOFF (FRI 11:59 PM ET) &mdash; ORDER NOW TO MAKE THIS WEEKEND\'S BATCH',
+        printingLabel: 'UNTIL THE NEXT SLEIGH CUTOFF &mdash; NEW ORDERS GO IN NEXT WEEKEND\'S BATCH' },
+      { mode: 'thanksgiving-mode', icon: '&#129411;&#9200;&#129383;',
+        open: 'GOBBLING UP ORDERS', printing: 'THIS WEEKEND\'S BATCH IS IN THE OVEN',
+        lastCall: '&#129411; LAST CALL BEFORE THE OVEN! &#129411;' },
+      { mode: 'summer-mode', icon: '&#9728;&#65039;&#9200;&#127796;',
+        open: 'BATCH OPEN &mdash; SURF\'S UP', printing: 'PRINTING IN THE SUN &#127958;&#65039;',
+        lastCall: '&#127754; LAST WAVE OF THE WEEK! &#127754;' },
+      { mode: 'shop-sale', icon: '&#127875;&#9200;&#128123;',  // shop-sale on its own = Halloween
+        open: 'THE CAULDRON IS OPEN', printing: 'BREWING THIS WEEKEND\'S BATCH &#129497;',
+        lastCall: '&#128128; LAST CALL... IF YOU DARE &#128128;' },
+      { mode: 'default', icon: '&#9200;',
+        open: 'BATCH OPEN', printing: 'NOW PRINTING &#128424;&#65039;',
+        lastCall: '&#9888; LAST CALL! &#9888;',
+        openLabel: 'UNTIL ORDER CUTOFF (FRI 11:59 PM ET) &mdash; ORDER NOW TO MAKE THIS WEEKEND\'S BATCH',
+        printingLabel: 'UNTIL THE NEXT CUTOFF &mdash; NEW ORDERS GO IN NEXT WEEKEND\'S BATCH' }
     ];
+    var theme = {};
+    var fallback = batchThemes[batchThemes.length - 1];
+    for (var t = 0; t < batchThemes.length; t++) {
+      if (batchThemes[t].mode === 'default' || body.classList.contains(batchThemes[t].mode)) { theme = batchThemes[t]; break; }
+    }
+    function txt(key){ return theme[key] !== undefined ? theme[key] : fallback[key]; }
+    iconEl.innerHTML = txt('icon');
 
-    function backlogLevel(str){
-      var m = /([\d,.]+)\s*(DAY|WEEK|MONTH|YR)/i.exec(str);
-      if (!m) return 'level-red';
-      var n = parseFloat(m[1].replace(/,/g, ''));
-      var unit = m[2].toUpperCase();
-      var days = unit === 'DAY' ? n : unit === 'WEEK' ? n * 7 : unit === 'MONTH' ? n * 30 : n * 365;
-      if (days <= 2) return 'level-green';
-      if (days <= 6) return 'level-yellow';
+    // Eastern time helpers (handles daylight saving)
+    var etFmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York', hourCycle: 'h23',
+      year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', weekday: 'short'
+    });
+    function etParts(date){
+      var p = {};
+      etFmt.formatToParts(date).forEach(function(x){ p[x.type] = x.value; });
+      return {
+        y: +p.year, mo: +p.month, d: +p.day, h: +p.hour, mi: +p.minute, s: +p.second,
+        wd: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday)
+      };
+    }
+    function etOffset(date){
+      var e = etParts(date);
+      return Date.UTC(e.y, e.mo - 1, e.d, e.h, e.mi, e.s) - Math.floor(date.getTime() / 1000) * 1000;
+    }
+    // next cutoff = the moment Friday 11:59:59 PM ET ends (midnight starting Saturday ET)
+    function nextCutoff(now){
+      var e = etParts(now);
+      var daysToSat = (6 - e.wd + 7) % 7 || 7;
+      var guess = Date.UTC(e.y, e.mo - 1, e.d + daysToSat, 0, 0, 0);
+      var off = etOffset(new Date(guess));
+      return { at: guess - off, weekend: e.wd === 0 || e.wd === 6 };
+    }
+    function pad(n){ return (n < 10 ? '0' : '') + n; }
+    function fmt(ms){
+      var sec = Math.max(0, Math.floor(ms / 1000));
+      var d = Math.floor(sec / 86400); sec %= 86400;
+      var h = Math.floor(sec / 3600); sec %= 3600;
+      var m = Math.floor(sec / 60); sec %= 60;
+      return (d > 0 ? d + 'D ' : '') + pad(h) + ':' + pad(m) + ':' + pad(sec);
+    }
+    function level(ms){
+      if (ms > 2 * 86400000) return 'level-green';
+      if (ms > 86400000) return 'level-yellow';
       return 'level-red';
     }
 
+    var current = '';
+    function update(){
+      var now = new Date();
+      var c = nextCutoff(now);
+      var left = c.at - now.getTime();
+      var lv = level(left);
+      var lastCall = !c.weekend && left <= 86400000;
+      digits.textContent = fmt(left);
+      if (lv !== current) {
+        ['level-green', 'level-yellow', 'level-red'].forEach(function(l){
+          digits.classList.remove(l); clock.classList.remove(l); label.classList.remove(l);
+        });
+        digits.classList.add(lv); clock.classList.add(lv); label.classList.add(lv);
+        current = lv;
+      }
+      statusEl.innerHTML = c.weekend ? txt('printing') : lastCall ? txt('lastCall') : txt('open');
+      statusEl.classList.toggle('lastcall', lastCall);
+      label.innerHTML = c.weekend ? txt('printingLabel') : txt('openLabel');
+    }
+
+    // the old "742 YRS" spin, then settle into the live countdown
+    var steps = ['4,819,203 YRS', '392,015 YRS', '17,340 YRS', '742 YRS', '48 MONTHS', '20 WEEKS', '6 WEEKS', '9 DAYS'];
     var i = 0;
     function tick(){
-      digits.textContent = steps[i];
-      digits.classList.remove('flip');
-      void digits.offsetWidth;
-      digits.classList.add('flip');
-      i++;
       if (i < steps.length) {
-        var progress = i / steps.length;
-        var delay = 60 + Math.pow(progress, 2.4) * 850;
-        setTimeout(tick, delay);
+        digits.textContent = steps[i];
+        digits.classList.remove('flip');
+        void digits.offsetWidth;
+        digits.classList.add('flip');
+        i++;
+        setTimeout(tick, 60 + Math.pow(i / steps.length, 2.4) * 600);
       } else {
-        var level = backlogLevel(steps[steps.length - 1]);
-        digits.classList.add('settle', level);
-        clock.classList.add('settled', level);
-        label.classList.add('settle', level);
-        label.textContent = 'CURRENT BACKLOG - THANKS FOR YOUR PATIENCE';
+        digits.classList.add('settle');
+        clock.classList.add('settled');
+        label.classList.add('settle');
+        update();
+        setInterval(update, 1000);
       }
     }
     setTimeout(tick, 400);

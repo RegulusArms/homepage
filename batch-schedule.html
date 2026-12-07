@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>~*~ REGULUS ARMS ~*~ Custom Order Batch Schedule ~*~</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background-color: #000;
+    color: #00ff00;
+    font-family: "Comic Sans MS", "Chalkboard SE", cursive, sans-serif;
+    font-size: 16px;
+    overflow-x: hidden;
+  }
+  .starfield-a, .starfield-b {
+    position: fixed;
+    top: -450px; left: -450px; right: -450px; bottom: -450px;
+    z-index: -2;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .starfield-a {
+    background-image:
+      radial-gradient(circle at 7% 14%, #cad7ff 1px, transparent 1px),
+      radial-gradient(circle at 82% 9%, rgba(170,191,255,0.9) 2px, transparent 2px),
+      radial-gradient(circle at 63% 33%, #fff4ea 1px, transparent 1px),
+      radial-gradient(circle at 18% 47%, rgba(255,210,161,0.6) 1px, transparent 1px),
+      radial-gradient(circle at 91% 58%, rgba(234,239,255,0.9) 2px, transparent 2px),
+      radial-gradient(circle at 38% 72%, rgba(248,247,255,0.8) 1px, transparent 1px),
+      radial-gradient(circle at 55% 21%, #9bb0ff 1px, transparent 1px),
+      radial-gradient(circle at 12% 88%, rgba(255,140,105,0.5) 1px, transparent 1px),
+      radial-gradient(circle at 74% 81%, rgba(255,242,161,0.9) 2px, transparent 2px),
+      radial-gradient(circle at 29% 62%, rgba(255,181,108,0.7) 1px, transparent 1px);
+    background-size: 340px 340px;
+    animation: starmoveA 70s linear infinite;
+  }
+  .starfield-b {
+    background-image:
+      radial-gradient(circle at 15% 25%, rgba(202,215,255,0.55) 1px, transparent 1px),
+      radial-gradient(circle at 70% 12%, #f8f7ff 1px, transparent 1px),
+      radial-gradient(circle at 40% 55%, rgba(255,233,168,0.6) 1px, transparent 1px),
+      radial-gradient(circle at 88% 40%, rgba(170,191,255,0.65) 2px, transparent 2px),
+      radial-gradient(circle at 25% 80%, #ffd2a1 1px, transparent 1px),
+      radial-gradient(circle at 60% 68%, rgba(255,107,74,0.5) 1px, transparent 1px),
+      radial-gradient(circle at 8% 60%, rgba(234,239,255,0.7) 1px, transparent 1px);
+    background-size: 190px 230px;
+    animation: starmoveB 55s linear infinite;
+  }
+  @keyframes starmoveA {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(340px, 340px, 0); }
+  }
+  @keyframes starmoveB {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(190px, 230px, 0); }
+  }
+  a { color: #ffff00; }
+  a:visited { color: #ff66ff; }
+  .pagewrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 10px;
+  }
+  .marquee-top {
+    background: repeating-linear-gradient(45deg, #ff00ff, #ff00ff 10px, #00ffff 10px, #00ffff 20px);
+    color: #000;
+    font-weight: bold;
+    padding: 4px;
+    border: 4px outset #ff00ff;
+    font-size: 14px;
+    text-align: center;
+  }
+  .backlink {
+    display: inline-block;
+    margin: 12px 0;
+    background: #000033;
+    border: 2px outset #00ff00;
+    padding: 6px 14px;
+    color: #00ff00;
+    text-decoration: none;
+    font-weight: bold;
+  }
+  .backlink:hover { background: #00ff00; color: #000033; }
+  .backrow { text-align: center; }
+  .titleblock {
+    position: relative;
+    text-align: center;
+    padding: 10px;
+    border: 6px double #ffff00;
+    margin: 10px 0;
+    background: #330033;
+  }
+  .titleblock h1 {
+    display: inline-block;
+    font-family: "Impact", "Arial Black", sans-serif;
+    font-size: 40px;
+    margin: 6px 0;
+    letter-spacing: 2px;
+    color: #ff0000;
+    text-shadow:
+      3px 3px 0 #ffff00,
+      -2px -2px 0 #00ffff,
+      0 0 20px #ff00ff;
+    transform: skew(-3deg);
+  }
+  .titleblock .sub {
+    color: #00ffff;
+    font-size: 18px;
+    text-shadow: 1px 1px 0 #ff00ff;
+  }
+  .mainbar {
+    background: #1a001a;
+    border: 4px ridge #ff00ff;
+    padding: 16px 20px;
+    margin: 10px 0;
+  }
+  h2.section {
+    background: linear-gradient(90deg, #ff0000, #ff9900, #ffff00, #00ff00, #0099ff, #6600ff, #ff0000);
+    background-size: 300% 100%;
+    animation: rainbowscroll 6s linear infinite;
+    color: #000;
+    padding: 6px 10px;
+    border: 3px outset #fff;
+    font-family: "Impact", sans-serif;
+    letter-spacing: 1px;
+  }
+  @keyframes rainbowscroll {
+    from { background-position: 0% 50%; }
+    to   { background-position: 150% 50%; }
+  }
+  .policy {
+    background: #000;
+    border: 3px ridge #00ffff;
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin: 14px 0;
+    line-height: 1.55;
+    color: #ccffcc;
+    box-shadow: 0 0 14px rgba(0,255,255,0.35);
+  }
+  .policy h3 {
+    color: #ffff00;
+    text-shadow: 1px 1px 0 #ff00ff, 0 0 10px rgba(255,255,0,0.5);
+    font-family: "Impact", sans-serif;
+    letter-spacing: 1px;
+    margin: 18px 0 8px 0;
+  }
+  .policy h3:first-child { margin-top: 0; }
+  .policy p { margin: 8px 0; }
+  .policy ul, .policy ol { padding-left: 24px; margin: 8px 0; }
+  .policy li { margin: 6px 0; }
+  .policy strong { color: #ffff00; }
+  .noteblock {
+    background: #330000;
+    border: 2px inset #ffff00;
+    padding: 8px 12px;
+    font-size: 13px;
+    margin: 10px 0;
+  }
+  .meta {
+    font-size: 12px;
+    color: #00ffff;
+    margin-bottom: 10px;
+  }
+  .hr90 {
+    height: 6px;
+    background: repeating-linear-gradient(90deg, #ff0000, #ff9900, #ffff00, #00ff00, #00ffff, #6600ff, #ff00ff, #ff0000 8px);
+    border: none;
+    margin: 14px 0;
+  }
+  .footer {
+    text-align: center;
+    margin-top: 16px;
+    padding: 10px;
+    border-top: 4px double #ffff00;
+    font-size: 12px;
+    color: #00ffff;
+  }
+</style>
+</head>
+<body>
+<div class="starfield-a" aria-hidden="true"></div>
+<div class="starfield-b" aria-hidden="true"></div>
+<div class="pagewrap">
+  <div class="marquee-top">
+    &raquo;&raquo;&raquo; REGULUS ARMS &laquo;&laquo;&laquo; CUSTOM ORDER BATCH SCHEDULE &raquo;&raquo;&raquo;
+  </div>
+  <div class="titleblock">
+    <h1>BATCH SCHEDULE</h1>
+    <div class="sub">~ please read before purchasing ~</div>
+  </div>
+  <div class="backrow">
+    <a class="backlink" href="index.html">&laquo; BACK TO HOMEPAGE</a>
+  </div>
+  <div class="mainbar">
+    <h2 class="section">CUSTOM ORDER BATCH SCHEDULE</h2>
+    <div class="policy">
+      <p>
+        All custom orders are <strong>made to order</strong>. To keep quality consistent and treat every buyer fairly, custom orders are produced in <strong>weekly batches</strong>.
+      </p>
+
+      <h3>Order Cutoff</h3>
+      <p><strong>Friday at 11:59 PM Eastern.</strong></p>
+
+      <h3>Production</h3>
+      <ul>
+        <li>Orders paid <strong>Monday through Friday</strong> (by the cutoff) are made that weekend (Saturday/Sunday).</li>
+        <li>Orders paid <strong>Saturday or Sunday</strong> go into the following weekend's batch.</li>
+      </ul>
+
+      <h3>Shipping</h3>
+      <p>
+        Finished custom orders ship in batches on <strong>Saturday and Monday</strong>, and some weeks on Wednesday. Most orders ship within <strong>2&ndash;9 days of payment</strong>, depending on what day you pay. Carrier transit time is extra.
+      </p>
+
+      <h3>Shipping Destinations</h3>
+      <p>
+        Custom grips can be shipped to <strong>U.S. territories</strong> and <strong>military (APO/FPO/DPO)</strong> addresses.
+      </p>
+
+      <h3>No Rush Orders</h3>
+      <p>
+        We don't offer rush production or move orders ahead in line. Every order is made in the order payment was received.
+      </p>
+
+      <div class="noteblock">
+        <strong>Need it by a certain date?</strong> Please finalize your design and pay early enough to fit this schedule.
+      </div>
+    </div>
+    <hr class="hr90">
+    <div class="backrow">
+      <a class="backlink" href="index.html">&laquo; BACK TO HOMEPAGE</a>
+    </div>
+  </div>
+  <div class="footer">
+    &copy; REGULUS ARMS &mdash; regulusarms.com &mdash; <a href="index.html">home</a> &mdash; <a href="batch-schedule.html">batch schedule</a> &mdash; <a href="technology.html">technology</a> &mdash; <a href="nsfw.html">adult content policy</a> &mdash; <a href="other-restrictions.html">other restrictions</a> &mdash; <a href="pgp.html">pgp key</a>
+  </div>
+</div>
+</body>
+</html>
