@@ -492,6 +492,179 @@
     height: 26px;
     background: var(--xmas-gingerbread) center / contain no-repeat;
   }
+  /* ============ NEW YEAR'S MODE (newyears-mode on <body>) ============ */
+  /* reuses the christmas light strings, corner pieces, section header lights and snowfall engine (as confetti) */
+  .newyears-mode .light-string { border-color: #5c4a00; }
+  .newyears-mode .bulb::before { background: #b8960c; }
+  .newyears-mode .bulb:nth-child(4n+1) { color: #ffd700; }
+  .newyears-mode .bulb:nth-child(4n+2) { color: #f4f6ff; }
+  .newyears-mode .bulb:nth-child(4n+3) { color: #ff4fd8; }
+  .newyears-mode .bulb:nth-child(4n)   { color: #3fd0ff; }
+  .newyears-mode .xmas-tree { animation-name: nyburst; }
+  @keyframes nyburst {
+    from { transform: scale(0.85); filter: drop-shadow(0 0 4px rgba(255,79,216,0.5)); }
+    to   { transform: scale(1.1); filter: drop-shadow(0 0 14px rgba(255,215,0,0.9)); }
+  }
+  .confetti {
+    position: absolute;
+    top: -30px;
+    width: 7px;
+    height: 12px;
+    border-radius: 1px;
+    animation: snowfall linear infinite, confettiflip ease-in-out infinite alternate;
+  }
+  @keyframes confettiflip {
+    from { transform: translateX(-30px) rotateZ(0deg) rotateY(0deg); }
+    to   { transform: translateX(30px) rotateZ(220deg) rotateY(360deg); }
+  }
+  .newyears-mode h2.section {
+    position: relative;
+    margin-top: 28px;
+    margin-bottom: 20px;
+  }
+  /* logo: gold glitter letters on a midnight sky + a party scene */
+  .newyears-mode .titleblock {
+    border-color: #ffd700;
+    background: linear-gradient(180deg, #05051f 0, #0d0b3a 300px, #330033 420px);
+    box-shadow: 0 0 0 3px #c0c0c0, 0 0 24px rgba(255,215,0,0.45);
+  }
+  .newyears-mode .titleblock h1:not(.italy-mode) {
+    color: #ffd700;
+    background: linear-gradient(100deg,
+      #b8860b 0%, #ffd700 18%, #fff8d0 26%, #ffd700 34%, #b8860b 50%,
+      #ffd700 68%, #ffffff 76%, #ffd700 84%, #b8860b 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter:
+      drop-shadow(0 -2px 0 #ffffff)
+      drop-shadow(3px 3px 0 #5a1f9a)
+      drop-shadow(0 0 10px rgba(255,215,0,0.7));
+    animation: goldshine 3s linear infinite;
+  }
+  @keyframes goldshine {
+    to { background-position: -200% 0; }
+  }
+  .ny-scene,
+  .ny-ground { display: none; }
+  .newyears-mode .ny-scene { display: block; }
+  .newyears-mode .ny-ground {
+    display: block;
+    position: relative;
+    height: 74px;
+    margin: 4px -10px 10px;
+  }
+  .ny-scene span,
+  .ny-ground span {
+    position: absolute;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6));
+  }
+  .ny-scene .flank { font-size: 40px; top: 52px; animation: nypop 1.8s ease-in-out infinite; }
+  @keyframes nypop {
+    0%   { transform: scale(0.4); opacity: 0; }
+    30%  { transform: scale(1.15); opacity: 1; }
+    70%  { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.3); opacity: 0; }
+  }
+  .ny-ground .big   { font-size: 50px; bottom: 12px; }
+  .ny-ground .small { font-size: 32px; bottom: 14px; }
+  .ny-ground .ny-year {
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-family: "Impact", "Arial Black", sans-serif;
+    font-size: 30px;
+    letter-spacing: 2px;
+    color: #ffd700;
+    text-shadow: 2px 2px 0 #5a1f9a, 0 0 12px rgba(255,215,0,0.8);
+    animation: nyyear 1.6s step-start infinite;
+  }
+  @keyframes nyyear {
+    0%, 100% { color: #ffd700; }
+    50% { color: #fff8d0; }
+  }
+  .ny-tinsel {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 12px;
+    background:
+      repeating-linear-gradient(90deg, #ffd700 0 6px, #f4f6ff 6px 10px, #ff4fd8 10px 16px, #3fd0ff 16px 20px);
+    box-shadow: 0 0 10px rgba(255,215,0,0.7);
+    pointer-events: none;
+  }
+  @media (max-width: 700px) {
+    .ny-scene .flank,
+    .ny-ground .small { display: none; }
+    .ny-ground .big { font-size: 34px; }
+    .ny-ground .ny-year { font-size: 20px; }
+  }
+  /* badges become a firework, a party hat and a disco ball */
+  .newyears-mode .starburst {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    width: 100px;
+    height: 115px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: center / contain no-repeat;
+    color: #fff;
+    font-size: 12px;
+    filter: drop-shadow(0 0 8px rgba(255,215,0,0.35));
+  }
+  .newyears-mode .starburst:nth-child(1) {
+    padding-top: 6px;
+    text-shadow: 0 0 3px #1a0b3a, 1px 1px 0 #1a0b3a;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115'%3E%3Cline x1='84.0' y1='60.0' x2='96.0' y2='60.0' stroke='%23ffd700' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='100.0' cy='60.0' r='3.5' fill='%23ffd700'/%3E%3Cline x1='81.4' y1='73.0' x2='92.5' y2='77.6' stroke='%23ff4fd8' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='96.2' cy='79.1' r='3.5' fill='%23ff4fd8'/%3E%3Cline x1='74.0' y1='84.0' x2='82.5' y2='92.5' stroke='%233fd0ff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='85.4' cy='95.4' r='3.5' fill='%233fd0ff'/%3E%3Cline x1='63.0' y1='91.4' x2='67.6' y2='102.5' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='69.1' cy='106.2' r='3.5' fill='%23ffffff'/%3E%3Cline x1='50.0' y1='94.0' x2='50.0' y2='106.0' stroke='%23ffd700' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='50.0' cy='110.0' r='3.5' fill='%23ffd700'/%3E%3Cline x1='37.0' y1='91.4' x2='32.4' y2='102.5' stroke='%23ff4fd8' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='30.9' cy='106.2' r='3.5' fill='%23ff4fd8'/%3E%3Cline x1='26.0' y1='84.0' x2='17.5' y2='92.5' stroke='%233fd0ff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='14.6' cy='95.4' r='3.5' fill='%233fd0ff'/%3E%3Cline x1='18.6' y1='73.0' x2='7.5' y2='77.6' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='3.8' cy='79.1' r='3.5' fill='%23ffffff'/%3E%3Cline x1='16.0' y1='60.0' x2='4.0' y2='60.0' stroke='%23ffd700' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='0.0' cy='60.0' r='3.5' fill='%23ffd700'/%3E%3Cline x1='18.6' y1='47.0' x2='7.5' y2='42.4' stroke='%23ff4fd8' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='3.8' cy='40.9' r='3.5' fill='%23ff4fd8'/%3E%3Cline x1='26.0' y1='36.0' x2='17.5' y2='27.5' stroke='%233fd0ff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='14.6' cy='24.6' r='3.5' fill='%233fd0ff'/%3E%3Cline x1='37.0' y1='28.6' x2='32.4' y2='17.5' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='30.9' cy='13.8' r='3.5' fill='%23ffffff'/%3E%3Cline x1='50.0' y1='26.0' x2='50.0' y2='14.0' stroke='%23ffd700' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='50.0' cy='10.0' r='3.5' fill='%23ffd700'/%3E%3Cline x1='63.0' y1='28.6' x2='67.6' y2='17.5' stroke='%23ff4fd8' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='69.1' cy='13.8' r='3.5' fill='%23ff4fd8'/%3E%3Cline x1='74.0' y1='36.0' x2='82.5' y2='27.5' stroke='%233fd0ff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='85.4' cy='24.6' r='3.5' fill='%233fd0ff'/%3E%3Cline x1='81.4' y1='47.0' x2='92.5' y2='42.4' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='96.2' cy='40.9' r='3.5' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='60' r='31' fill='%231a0b3a' stroke='%23ffd700' stroke-width='2.5'/%3E%3C/svg%3E");
+  }
+  .newyears-mode .starburst:nth-child(2) {
+    padding-top: 50px;
+    text-shadow: 0 0 3px #2a0050, 1px 1px 0 #2a0050, -1px -1px 0 #2a0050;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115'%3E%3Cdefs%3E%3CclipPath id='h'%3E%3Cpolygon points='50,10 98,106 2,106'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpolygon points='50,10 98,106 2,106' fill='%235a1f9a'/%3E%3Cg clip-path='url(%23h)' stroke-width='9'%3E%3Cline x1='-10' y1='40' x2='110' y2='70' stroke='%23ffd700'/%3E%3Cline x1='-10' y1='78' x2='110' y2='108' stroke='%23ff4fd8'/%3E%3C/g%3E%3Cpolygon points='50,10 98,106 2,106' fill='none' stroke='%23ffd700' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M2 106 L10 113 L18 106 L26 113 L34 106 L42 113 L50 106 L58 113 L66 106 L74 113 L82 106 L90 113 L98 106' fill='none' stroke='%233fd0ff' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='8' r='7' fill='%23ffd700'/%3E%3Ccircle cx='47' cy='5' r='2' fill='%23fff'/%3E%3C/svg%3E");
+  }
+  .newyears-mode .starburst:nth-child(3) {
+    padding-top: 22px;
+    text-shadow: 0 0 3px #1a1d2b, 1px 1px 0 #1a1d2b, -1px -1px 0 #1a1d2b;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115'%3E%3Cdefs%3E%3CradialGradient id='g' cx='0.35' cy='0.3' r='0.8'%3E%3Cstop offset='0' stop-color='%23c8ccdc'/%3E%3Cstop offset='0.5' stop-color='%236a7088'/%3E%3Cstop offset='1' stop-color='%232c3042'/%3E%3C/radialGradient%3E%3CclipPath id='b'%3E%3Ccircle cx='50' cy='67' r='45'/%3E%3C/clipPath%3E%3C/defs%3E%3Cline x1='50' y1='0' x2='50' y2='22' stroke='%23c0c0c0' stroke-width='2'/%3E%3Ccircle cx='50' cy='67' r='45' fill='url(%23g)'/%3E%3Cg clip-path='url(%23b)' stroke='%233a3f52' stroke-width='1.2' fill='none'%3E%3Cline x1='0' y1='28' x2='100' y2='28'/%3E%3Cline x1='0' y1='37' x2='100' y2='37'/%3E%3Cline x1='0' y1='46' x2='100' y2='46'/%3E%3Cline x1='0' y1='55' x2='100' y2='55'/%3E%3Cline x1='0' y1='64' x2='100' y2='64'/%3E%3Cline x1='0' y1='73' x2='100' y2='73'/%3E%3Cline x1='0' y1='82' x2='100' y2='82'/%3E%3Cline x1='0' y1='91' x2='100' y2='91'/%3E%3Cline x1='0' y1='100' x2='100' y2='100'/%3E%3Cline x1='0' y1='109' x2='100' y2='109'/%3E%3Cline x1='10' y1='20' x2='10' y2='115'/%3E%3Cline x1='19' y1='20' x2='19' y2='115'/%3E%3Cline x1='28' y1='20' x2='28' y2='115'/%3E%3Cline x1='37' y1='20' x2='37' y2='115'/%3E%3Cline x1='46' y1='20' x2='46' y2='115'/%3E%3Cline x1='55' y1='20' x2='55' y2='115'/%3E%3Cline x1='64' y1='20' x2='64' y2='115'/%3E%3Cline x1='73' y1='20' x2='73' y2='115'/%3E%3Cline x1='82' y1='20' x2='82' y2='115'/%3E%3Cline x1='91' y1='20' x2='91' y2='115'/%3E%3C/g%3E%3Crect x='22' y='36' width='8' height='8' fill='%23fff' opacity='0.8'/%3E%3Crect x='67' y='81' width='8' height='8' fill='%23ff4fd8' opacity='0.7'/%3E%3Crect x='58' y='36' width='8' height='8' fill='%233fd0ff' opacity='0.7'/%3E%3Ccircle cx='50' cy='67' r='45' fill='none' stroke='%23ffd700' stroke-width='2'/%3E%3C/svg%3E");
+  }
+  /* new year's sale: shop-sale + newyears-mode */
+  .shop-sale .sale-banner.sale-newyears,
+  .shop-sale.newyears-mode .sale-banner.sale-halloween { display: none; }
+  .shop-sale.newyears-mode .sale-banner.sale-newyears {
+    display: block;
+    background: #0d0b2a;
+    border: 4px ridge #ffd700;
+    box-shadow: 0 0 22px rgba(255,215,0,0.45), 0 0 10px rgba(255,79,216,0.5) inset;
+  }
+  .sale-newyears .sale-title {
+    color: #ffd700;
+    animation: nylights 1.6s step-start infinite;
+  }
+  .sale-newyears .sale-sub { color: #f4f6ff; }
+  @keyframes nylights {
+    0%, 100% { text-shadow: 0 0 8px #ff4fd8, 0 0 20px #ffd700; }
+    50% { text-shadow: 0 0 8px #3fd0ff, 0 0 20px #ff4fd8; }
+  }
+  .shop-sale.newyears-mode table.pricelist .sale-price {
+    color: #ffd700;
+    text-shadow: 0 0 6px #ff4fd8;
+  }
+  .shop-sale.newyears-mode table.pricelist .sale-price::before { content: "\1F942  "; }
+  .shop-offline.shop-sale.newyears-mode .sale-banner.sale-newyears,
+  .shop-vacation.shop-sale.newyears-mode .sale-banner.sale-newyears,
+  .shop-thanksgiving.shop-sale.newyears-mode .sale-banner.sale-newyears { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .ny-scene .flank, .ny-ground .ny-year, .newyears-mode .titleblock h1 { animation: none; }
+  }
   @keyframes starburst-spinin {
     from { transform: rotate(calc(var(--dir, 1) * 360deg)) scale(0.3); opacity: 0; }
     to   { transform: rotate(-8deg) scale(1); opacity: 1; }
@@ -1367,7 +1540,7 @@
   }
 </style>
 </head>
-<body class="christmas-mode"><!-- add class="shop-offline" for UV printer maintenance, class="shop-vacation" to stop taking orders, class="shop-thanksgiving" to stop taking orders for thanksgiving, class="shop-sale" for sale prices, or class="christmas-mode" for the christmas floaters (with shop-sale it becomes the christmas sale) -->
+<body class="christmas-mode"><!-- add class="shop-offline" for UV printer maintenance, class="shop-vacation" to stop taking orders, class="shop-thanksgiving" to stop taking orders for thanksgiving, class="shop-sale" for sale prices, or class="christmas-mode" for the christmas floaters (with shop-sale it becomes the christmas sale), or class="newyears-mode" for new year's (with shop-sale it becomes the new year's sale; wins over christmas-mode) -->
 <div class="starfield-a" aria-hidden="true"></div>
 <div class="starfield-b" aria-hidden="true"></div>
 <div class="bg-floaters" aria-hidden="true">
@@ -1377,45 +1550,69 @@
   <div class="floatpath floatpath4"><img src="img/c4.png" class="spinccw" alt=""></div>
 </div>
 <script>
+  // new year's mode wins over christmas mode if both are set
+  if (document.body.classList.contains('newyears-mode')) document.body.classList.remove('christmas-mode');
+  var isXmas = document.body.classList.contains('christmas-mode');
+  var isNewYears = document.body.classList.contains('newyears-mode');
+
   // christmas mode: swap the floaters and atf peekers for their img/christmas/ versions
-  if (document.body.classList.contains('christmas-mode')) {
-    document.querySelectorAll('.bg-floaters img').forEach(function(img){
-      img.src = img.getAttribute('src').replace('img/', 'img/christmas/');
-    });
+  // new year's mode: uses img/newyears/ versions if they exist, otherwise keeps the regular images
+  if (isXmas || isNewYears) {
+    var imgDir = isXmas ? 'img/christmas/' : 'img/newyears/';
+    function swapImg(img){
+      var orig = img.getAttribute('src');
+      if (isNewYears) img.onerror = function(){ img.onerror = null; img.src = orig; };
+      img.src = orig.replace('img/', imgDir);
+    }
+    document.querySelectorAll('.bg-floaters img').forEach(swapImg);
     document.addEventListener('DOMContentLoaded', function(){
-      document.querySelectorAll('.atf-peek img').forEach(function(img){
-        img.src = img.getAttribute('src').replace('img/', 'img/christmas/');
-      });
+      document.querySelectorAll('.atf-peek img').forEach(swapImg);
+      var year = document.getElementById('nyYear');
+      if (year && isNewYears) {
+        var now = new Date();
+        var y = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
+        year.innerHTML = '&#9733; HAPPY NEW YEAR ' + y + ' &#9733;';
+      }
     });
 
-    // snowflakes falling over the whole page
+    // snowflakes (christmas) or confetti (new year's) falling over the whole page
     var snow = document.createElement('div');
     snow.className = 'snowfall';
     snow.setAttribute('aria-hidden', 'true');
     var shapes = ['&#10052;', '&#10053;', '&#10054;', '&bull;'];
+    var confettiColors = ['#ffd700', '#f4f6ff', '#ff4fd8', '#3fd0ff', '#b8860b', '#9d4dff'];
     for (var i = 0; i < 60; i++) {
       var flake = document.createElement('span');
-      flake.className = 'snowflake';
-      flake.innerHTML = shapes[Math.floor(Math.random() * shapes.length)];
       var fall = 8 + Math.random() * 12;
       var sway = 2 + Math.random() * 3;
       flake.style.left = (Math.random() * 100) + 'vw';
-      flake.style.fontSize = (8 + Math.random() * 18) + 'px';
-      flake.style.opacity = (0.4 + Math.random() * 0.6).toFixed(2);
+      if (isNewYears) {
+        flake.className = 'confetti';
+        flake.style.background = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+        var size = 0.6 + Math.random() * 0.8;
+        flake.style.width = (7 * size).toFixed(1) + 'px';
+        flake.style.height = (12 * size).toFixed(1) + 'px';
+        flake.style.opacity = (0.6 + Math.random() * 0.4).toFixed(2);
+      } else {
+        flake.className = 'snowflake';
+        flake.innerHTML = shapes[Math.floor(Math.random() * shapes.length)];
+        flake.style.fontSize = (8 + Math.random() * 18) + 'px';
+        flake.style.opacity = (0.4 + Math.random() * 0.6).toFixed(2);
+      }
       flake.style.animationDuration = fall + 's, ' + sway + 's';
       flake.style.animationDelay = (-Math.random() * fall) + 's, ' + (-Math.random() * sway) + 's';
       snow.appendChild(flake);
     }
     document.body.appendChild(snow);
 
-    // blinking light strings around the edges + a tree in each corner
+    // blinking light strings around the edges + a tree (christmas) or fireworks (new year's) in each corner
     var frame = document.createElement('div');
     frame.className = 'xmas-frame';
     frame.setAttribute('aria-hidden', 'true');
-    ['tl', 'tr', 'bl', 'br'].forEach(function(corner){
+    ['tl', 'tr', 'bl', 'br'].forEach(function(corner, n){
       var tree = document.createElement('div');
       tree.className = 'xmas-tree ' + corner;
-      tree.innerHTML = '&#127876;';
+      tree.innerHTML = isNewYears ? (n % 2 ? '&#127879;' : '&#127878;') : '&#127876;';
       frame.appendChild(tree);
     });
     function addStrings(parent){
@@ -1439,7 +1636,12 @@
     hangLights();
 
     // light up each section header and stand some decorations at its ends
-    var decor = {
+    var decor = isNewYears ? {
+      tree: '&#129346;',
+      present: '&#127881;',
+      snowman: '&#127870;',
+      gingerbread: '&#127878;'
+    } : {
       tree: '&#127876;',
       present: '&#127873;',
       snowman: '&#9731;&#65039;',
@@ -1501,6 +1703,10 @@
       <span class="flank" style="left:12%;">&#9731;&#65039;</span>
       <span class="flank" style="right:12%; animation-delay:1.2s;">&#127877;</span>
     </div>
+    <div class="ny-scene" aria-hidden="true">
+      <span class="flank" style="left:12%;">&#127878;</span>
+      <span class="flank" style="right:12%; animation-delay:0.9s;">&#127879;</span>
+    </div>
     <div class="blink" style="text-align:center; margin-bottom:4px;">*** NEW DROPS WHENEVER ***</div>
     <h1 data-text="REGULUS ARMS">REGULUS ARMS</h1>
 
@@ -1528,6 +1734,16 @@
       <span class="snowman" style="right:62px;">&#9731;&#65039;</span>
       <span class="tree-big" style="right:6px;">&#127876;</span>
       <div class="xmas-snowbank"></div>
+    </div>
+    <div class="ny-ground" aria-hidden="true">
+      <span class="big" style="left:10px;">&#127870;</span>
+      <span class="small" style="left:70px;">&#129346;</span>
+      <span class="small" style="left:116px;">&#127881;</span>
+      <span class="ny-year" id="nyYear">&#9733; HAPPY NEW YEAR &#9733;</span>
+      <span class="small" style="right:116px;">&#127882;</span>
+      <span class="small" style="right:70px;">&#129346;</span>
+      <span class="big" style="right:10px;">&#127870;</span>
+      <div class="ny-tinsel"></div>
     </div>
   </div>
   <div class="layout">
@@ -1648,6 +1864,17 @@
             </div>
           </div>
           <div class="sale-sub">&#127873; jolly low prices on custom grip sets &mdash; while supplies last &#10052;</div>
+        </div>
+        <div class="sale-banner sale-newyears">
+          <div class="logo-wrap" tabindex="0">
+            <div class="sale-title">&#127878; NEW YEAR'S SALE &#127878;</div>
+            <div class="questpopup">
+              <div class="questheader">&#9733; NEW LORE UNLOCKED &#9733;</div>
+              <center style="color:#ffd700;">The New Year's Sale is only on GunBroker.</center>
+              <div class="questfooter">&#129346;</div>
+            </div>
+          </div>
+          <div class="sale-sub">&#127881; ring in the new year with low prices on custom grip sets &mdash; while supplies last &#127882;</div>
         </div>
         <table class="pricelist">
           <tr><th>ITEM</th><th>PRICE</th></tr>
@@ -2033,6 +2260,9 @@
     // Text for each style mode. The first entry whose class is on <body> wins; 'default' is the fallback.
     // To theme a new mode, add an entry here (any field left out uses the default text).
     var batchThemes = [
+      { mode: 'newyears-mode', icon: '&#127878;&#9200;&#129346;',
+        open: 'NEW YEAR, NEW BATCH &#129346;', printing: 'POPPING THIS WEEKEND\'S BATCH &#127870;',
+        lastCall: '&#127878; FINAL COUNTDOWN! &#127878;' },
       { mode: 'christmas-mode', icon: '&#127876;&#9200;&#127873;',
         open: 'SANTA\'S WORKSHOP IS TAKING ORDERS', printing: 'THE ELVES ARE PRINTING &#127877;',
         lastCall: '&#128276; LAST CALL FOR THE SLEIGH! &#128276;',

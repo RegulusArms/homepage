@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<!--
+==============================================================================
+ REGULUS ARMS - regulusarms.com
+
+ What the hell did you just say about viewing my source code, you little script
+ kiddie? I'll have you know I graduated somewhere around the middle of my
+ engineering class, I've participated in numerous production deployments, and I
+ have over 300 confirmed bug fixes.
+
+ I am trained in full-stack debugging and I'm the top git blame investigator on
+ my team. To me you're just another person who hit F12 and thought they found
+ something interesting. I will refactor your codebase with precision the likes
+ of which has never been seen before on this Earth. Mark my words.
+
+ You think you can inspect-element your way into my secrets? Think again,
+ compiler. As we speak I am consulting my classified collection of Stack
+ Overflow tabs and your IP is being traced through no fewer than twelve reverse
+ proxies. Prepare yourself for the storm, kid. The storm that leaves your pull
+ requests forever waiting on review.
+
+ I can code anywhere, anytime, and in over seven hundred programming languages,
+ if you count the ones I have syntax highlighting for. Not only am I extensively
+ trained in object-oriented programming, but I have access to the entire
+ standard library and I will use it to refactor your miserable repository off
+ the face of GitHub.
+
+ If only you had known what unholy retribution your innocent little F12 keypress
+ was about to unleash, perhaps you would have simply admired the website and
+ moved on. But you couldn't. You had to click "View Source."
+
+ Now your CI pipeline will fail for reasons nobody can reproduce. Your Docker
+ containers will only work on your coworker's machine. Your YAML indentation
+ will mysteriously drift. Your regex will become sentient. Every merge conflict
+ will somehow involve package-lock.json.
+
+ And as for this source code? You don't get to see the *good* stuff. This is
+ just the frontend. The real magic lives on the server, where you can't touch
+ it. Nice try though.
+
+ Remember: I graduated comfortably in the middle of my engineering class, I've
+ deployed on Fridays, debugged production with printf(), committed directly to
+ main, and lived to tell the tale.
+
+ Thanks for visiting.
+==============================================================================
+-->
+<html>
+<head>
+<meta charset="UTF-8">
+<title>~*~ REGULUS ARMS ~*~ Custom UV Printed PMags & Grips ~*~</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background-color: #000;
+    color: #00ff00;
+    font-family: "Comic Sans MS", "Chalkboard SE", cursive, sans-serif;
+    font-size: 16px;
+    overflow-x: hidden;
+  }
+  /* split into two layers (one per tile size) so each can loop by exactly
+     one tile period - a single transform can't seamlessly wrap two
+     differently-sized tiled backgrounds at once */
+  .starfield-a, .starfield-b {
+    position: fixed;
+    top: -450px; left: -450px; right: -450px; bottom: -450px;
+    z-index: -2;
+    pointer-events: none;
+    will-change: transform;
+  }
+  /* dot colors follow the OBAFGKM stellar classification (blackbody color by surface temp) */
+  .starfield-a {
+    background-image:
+      radial-gradient(circle at 7% 14%, #cad7ff 1px, transparent 1px),
+      radial-gradient(circle at 82% 9%, rgba(170,191,255,0.9) 2px, transparent 2px),
+      radial-gradient(circle at 63% 33%, #fff4ea 1px, transparent 1px),
+      radial-gradient(circle at 18% 47%, rgba(255,210,161,0.6) 1px, transparent 1px),
+      radial-gradient(circle at 91% 58%, rgba(234,239,255,0.9) 2px, transparent 2px),
+      radial-gradient(circle at 38% 72%, rgba(248,247,255,0.8) 1px, transparent 1px),
+      radial-gradient(circle at 55% 21%, #9bb0ff 1px, transparent 1px),
+      radial-gradient(circle at 12% 88%, rgba(255,140,105,0.5) 1px, transparent 1px),
+      radial-gradient(circle at 74% 81%, rgba(255,242,161,0.9) 2px, transparent 2px),
+      radial-gradient(circle at 29% 62%, rgba(255,181,108,0.7) 1px, transparent 1px);
+    background-size: 340px 340px;
+    animation: starmoveA 70s linear infinite;
+  }
+  .starfield-b {
+    background-image:
+      radial-gradient(circle at 15% 25%, rgba(202,215,255,0.55) 1px, transparent 1px),
+      radial-gradient(circle at 70% 12%, #f8f7ff 1px, transparent 1px),
+      radial-gradient(circle at 40% 55%, rgba(255,233,168,0.6) 1px, transparent 1px),
+      radial-gradient(circle at 88% 40%, rgba(170,191,255,0.65) 2px, transparent 2px),
+      radial-gradient(circle at 25% 80%, #ffd2a1 1px, transparent 1px),
+      radial-gradient(circle at 60% 68%, rgba(255,107,74,0.5) 1px, transparent 1px),
+      radial-gradient(circle at 8% 60%, rgba(234,239,255,0.7) 1px, transparent 1px);
+    background-size: 190px 230px;
+    animation: starmoveB 55s linear infinite;
+  }
+  @keyframes starmoveA {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(340px, 340px, 0); }
+  }
+  @keyframes starmoveB {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(190px, 230px, 0); }
+  }
+
+  /* ============ FLOATING BACKGROUND CREW ============ */
+  .bg-floaters {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: -1;
+    pointer-events: none;
+  }
+  /* christmas mode snow (flakes are added by the christmas-mode script) */
+  .snowfall {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: 900;
+    pointer-events: none;
+  }
+  .snowflake {
+    position: absolute;
+    top: -40px;
+    color: #fff;
+    text-shadow: 0 0 6px #aaddff;
+    user-select: none;
+    animation: snowfall linear infinite, snowsway ease-in-out infinite alternate;
+  }
+  @keyframes snowfall {
+    to { top: 105vh; }
+  }
+  @keyframes snowsway {
+    from { transform: translateX(-25px) rotate(0deg); }
+    to   { transform: translateX(25px) rotate(180deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .snowfall { display: none; }
+  }
+  /* christmas mode lights + corner trees (built by the christmas-mode script) */
+  .xmas-frame {
+    position: fixed;
+    inset: 0;
+    z-index: 901;
+    pointer-events: none;
+  }
+  .light-string {
+    position: absolute;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+  }
+  .light-string.top,
+  .light-string.bottom { left: 0; right: 0; height: 22px; border-top: 2px solid #0b3d16; }
+  .light-string.top { top: 0; }
+  .light-string.bottom { bottom: 0; transform: scaleY(-1); }
+  .light-string.left,
+  .light-string.right { top: 0; bottom: 0; width: 22px; flex-direction: column; align-items: flex-start; border-left: 2px solid #0b3d16; }
+  .light-string.left { left: 0; }
+  .light-string.right { right: 0; transform: scaleX(-1); }
+  .light-string.left .bulb,
+  .light-string.right .bulb { transform: rotate(-90deg); margin-left: 2px; }
+  .bulb {
+    width: 9px;
+    height: 14px;
+    margin-top: 2px;
+    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    background: currentColor;
+    box-shadow: 0 0 6px 2px currentColor;
+    position: relative;
+    animation: bulbblink 1.2s step-start infinite;
+  }
+  .bulb::before {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: 2px;
+    width: 5px;
+    height: 4px;
+    background: #2a5a2a;
+    border-radius: 1px;
+  }
+  .bulb:nth-child(4n+1) { color: #ff2020; }
+  .bulb:nth-child(4n+2) { color: #20ff60; }
+  .bulb:nth-child(4n+3) { color: #ffd800; }
+  .bulb:nth-child(4n)   { color: #2a8cff; }
+  .bulb:nth-child(even) { animation-delay: 0.6s; }
+  @keyframes bulbblink {
+    0%   { opacity: 1; }
+    50%  { opacity: 0.25; box-shadow: none; }
+  }
+  .xmas-tree {
+    position: absolute;
+    font-size: 46px;
+    line-height: 1;
+    filter: drop-shadow(0 0 8px rgba(0,255,102,0.6));
+    animation: treetwinkle 1.6s ease-in-out infinite alternate;
+  }
+  .xmas-tree.tl { top: 6px; left: 6px; }
+  .xmas-tree.tr { top: 6px; right: 6px; animation-delay: 0.4s; }
+  .xmas-tree.bl { bottom: 6px; left: 6px; animation-delay: 0.8s; }
+  .xmas-tree.br { bottom: 6px; right: 6px; animation-delay: 1.2s; }
+  @keyframes treetwinkle {
+    from { filter: drop-shadow(0 0 4px rgba(255,216,0,0.5)); }
+    to   { filter: drop-shadow(0 0 14px rgba(0,255,102,0.9)); }
+  }
+  @media (max-width: 700px) {
+    .xmas-tree { font-size: 30px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bulb, .xmas-tree { animation: none; }
+  }
+  .floatpath {
+    position: absolute;
+    width: 150px;
+  }
+  .floatpath img {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 0 12px rgba(0,255,0,0.35));
+  }
+  .spincw { animation: spin 9s linear infinite; }
+  .spinccw { animation: spinrev 11s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes spinrev { to { transform: rotate(-360deg); } }
+  .floatpath1 { top: 6%; left: 4%; animation: drift1 42s ease-in-out infinite; }
+  .floatpath2 { top: 55%; left: 78%; width: 130px; animation: drift2 50s ease-in-out infinite; }
+  .floatpath3 { top: 18%; left: 60%; width: 140px; animation: drift3 37s ease-in-out infinite; }
+  .floatpath4 { top: 68%; left: 8%; width: 125px; animation: drift4 55s ease-in-out infinite; }
+  .christmas-mode .floatpath1 { width: 225px; }
+  .christmas-mode .floatpath2 { width: 195px; }
+  .christmas-mode .floatpath3 { width: 210px; }
+  .christmas-mode .floatpath4 { width: 188px; }
+  @keyframes drift1 {
+    0%   { transform: translate(0, 0); }
+    25%  { transform: translate(65vw, 15vh); }
+    50%  { transform: translate(40vw, 65vh); }
+    75%  { transform: translate(-5vw, 35vh); }
+    100% { transform: translate(0, 0); }
+  }
+  @keyframes drift2 {
+    0%   { transform: translate(0, 0); }
+    30%  { transform: translate(-60vw, 10vh); }
+    60%  { transform: translate(-30vw, -35vh); }
+    85%  { transform: translate(10vw, -10vh); }
+    100% { transform: translate(0, 0); }
+  }
+  @keyframes drift3 {
+    0%   { transform: translate(0, 0); }
+    20%  { transform: translate(-40vw, 40vh); }
+    50%  { transform: translate(-55vw, -20vh); }
+    80%  { transform: translate(-15vw, -45vh); }
+    100% { transform: translate(0, 0); }
+  }
+  @keyframes drift4 {
+    0%   { transform: translate(0, 0); }
+    33%  { transform: translate(55vw, -30vh); }
+    66%  { transform: translate(30vw, 20vh); }
+    100% { transform: translate(0, 0); }
+  }
+  a { color: #ffff00; }
+  a:visited { color: #ff66ff; }
+  .pagewrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 10px;
+  }
+  .marquee-top {
+    background: repeating-linear-gradient(45deg, #ff00ff, #ff00ff 10px, #00ffff 10px, #00ffff 20px);
+    color: #000;
+    font-weight: bold;
+    padding: 4px;
+    border: 4px outset #ff00ff;
+    font-size: 14px;
+  }
+  .titleblock {
+    position: relative;
+    text-align: center;
+    padding: 10px;
+    border: 6px double #ffff00;
+    margin: 10px 0;
+    background: #330033;
+  }
+  .titleblock h1 {
+    display: inline-block;
+    font-family: "Impact", "Arial Black", sans-serif;
+    font-size: 54px;
+    margin: 6px 0;
+    letter-spacing: 2px;
+    color: #ff0000;
+    text-shadow:
+      3px 3px 0 #ffff00,
+      -2px -2px 0 #00ffff,
+      0 0 20px #ff00ff;
+    transform: skew(-3deg);
+  }
+  /* christmas mode logo: candy cane letters with snow on top + a little winter scene */
+  .christmas-mode .titleblock {
+    border-color: #ff2020;
+    background: linear-gradient(180deg, #06240f 0, #06240f 300px, #330033 420px);
+    box-shadow: 0 0 0 3px #0b8a2e, 0 0 24px rgba(255,32,32,0.45);
+  }
+  .christmas-mode .titleblock h1:not(.italy-mode) {
+    color: #fff;
+    background: repeating-linear-gradient(-45deg,
+      #ff1a1a 0, #ff1a1a 9px,
+      #ffffff 9px, #ffffff 16px);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter:
+      drop-shadow(0 -3px 0 #ffffff)
+      drop-shadow(3px 3px 0 #0b8a2e)
+      drop-shadow(0 0 10px rgba(255,255,255,0.7));
+    animation: candyshift 6s linear infinite;
+  }
+  @keyframes candyshift {
+    to { background-position: 90px 0; }
+  }
+  .xmas-scene,
+  .xmas-ground { display: none; }
+  .christmas-mode .xmas-scene { display: block; }
+  .christmas-mode .xmas-ground {
+    display: block;
+    position: relative;
+    height: 74px;
+    margin: 4px -10px 10px;
+  }
+  .xmas-scene span,
+  .xmas-ground span {
+    position: absolute;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6));
+  }
+  .xmas-snowcap {
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 14px;
+    background:
+      radial-gradient(circle at 10px 0, #fff 9px, transparent 10px) 0 0 / 20px 14px repeat-x,
+      linear-gradient(#fff, #fff) 0 0 / 100% 4px no-repeat;
+    pointer-events: none;
+  }
+  .xmas-snowbank {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 26px;
+    background:
+      radial-gradient(ellipse 34px 22px at 30px 100%, #fff 96%, transparent 100%) 0 100% / 60px 26px repeat-x,
+      linear-gradient(#e8f4ff, #fff) 0 100% / 100% 10px no-repeat;
+    pointer-events: none;
+  }
+  .xmas-ground .tree-big  { font-size: 64px; bottom: 8px; }
+  .xmas-ground .tree-small { font-size: 40px; bottom: 10px; }
+  .xmas-ground .snowman { font-size: 46px; bottom: 10px; }
+  .xmas-ground .present { font-size: 26px; bottom: 8px; }
+  .xmas-scene .flank { font-size: 38px; top: 58px; animation: flankbob 2.4s ease-in-out infinite alternate; }
+  @keyframes flankbob {
+    from { transform: translateY(0) rotate(-6deg); }
+    to   { transform: translateY(-6px) rotate(6deg); }
+  }
+  @media (max-width: 700px) {
+    .xmas-scene .flank,
+    .xmas-ground .tree-small,
+    .xmas-ground .hide-sm { display: none; }
+    .xmas-ground .tree-big { font-size: 44px; }
+    .xmas-ground .snowman { font-size: 32px; }
+    .xmas-ground .present { font-size: 20px; }
+  }
+  .titleblock h1.italy-mode {
+    color: #fff;
+    background: linear-gradient(90deg,
+      #008C45 0%, #008C45 33.33%,
+      #F4F5F0 33.33%, #F4F5F0 66.66%,
+      #CD212A 66.66%, #CD212A 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 6px rgba(255,255,255,0.5);
+    animation: italyPulse 0.9s ease-in-out infinite;
+  }
+  @keyframes italyPulse {
+    0%, 100% { transform: skew(-3deg) scale(1); }
+    50% { transform: skew(-3deg) scale(1.08); }
+  }
+  .titleblock .sub {
+    color: #00ffff;
+    font-size: 20px;
+    text-shadow: 1px 1px 0 #ff00ff;
+  }
+  .blink {
+    animation: blinker 1s step-start infinite;
+    color: #ff0000;
+    font-weight: bold;
+  }
+  @keyframes blinker { 50% { opacity: 0; } }
+  .starburst {
+    display: inline-block;
+    background: #ffff00;
+    color: #cc0000;
+    border: 3px dashed #cc0000;
+    border-radius: 50%;
+    padding: 14px;
+    font-weight: bold;
+    transform: rotate(-8deg);
+    font-size: 13px;
+    text-align: center;
+    line-height: 1.1;
+    animation: starburst-pulse 1.8s ease-in-out infinite;
+  }
+  .starburst.spin-in {
+    animation:
+      starburst-spinin 0.8s ease-out forwards,
+      starburst-pulse 1.8s ease-in-out 0.8s infinite;
+  }
+  @keyframes starburst-pulse {
+    0%, 100% { transform: rotate(-8deg) scale(1); }
+    50% { transform: rotate(-8deg) scale(1.15); }
+  }
+  /* christmas mode: badges become a tree, a gingerbread man and an ornament */
+  :root {
+    --xmas-gingerbread: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115'%3E%3Cg stroke='%23b5651d' stroke-linecap='round'%3E%3Cline x1='32' y1='46' x2='9' y2='62' stroke-width='17'/%3E%3Cline x1='68' y1='46' x2='91' y2='62' stroke-width='17'/%3E%3Cline x1='41' y1='82' x2='29' y2='106' stroke-width='19'/%3E%3Cline x1='59' y1='82' x2='71' y2='106' stroke-width='19'/%3E%3C/g%3E%3Crect x='25' y='32' width='50' height='56' rx='16' fill='%23b5651d'/%3E%3Ccircle cx='50' cy='20' r='18' fill='%23b5651d'/%3E%3Ccircle cx='44' cy='16' r='2.6' fill='%23fff'/%3E%3Ccircle cx='56' cy='16' r='2.6' fill='%23fff'/%3E%3Cpath d='M43 25 Q50 31 57 25' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 54 L7 59 L10 54 L13 59 L16 54'/%3E%3Cpath d='M84 54 L87 59 L90 54 L93 59 L96 54'/%3E%3Cpath d='M21 101 L24 106 L27 101 L30 106 L33 101'/%3E%3Cpath d='M67 101 L70 106 L73 101 L76 106 L79 101'/%3E%3C/g%3E%3Ccircle cx='50' cy='37' r='2.5' fill='%23ff2020'/%3E%3C/svg%3E");
+  }
+  .christmas-mode .starburst {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    width: 100px;
+    height: 115px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: center / contain no-repeat;
+    color: #fff;
+    font-size: 12px;
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.35));
+  }
+  .christmas-mode .starburst:nth-child(1) {
+    padding-top: 34px;
+    text-shadow: 0 0 3px #04310f, 1px 1px 0 #04310f;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115'%3E%3Crect x='42' y='100' width='16' height='14' fill='%236b3a1e'/%3E%3Cpolygon points='50,10 76,44 64,44 86,74 72,74 98,104 2,104 28,74 14,74 36,44 24,44' fill='%23138a36' stroke='%230b5e23' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M30 60 Q50 70 72 58 M20 90 Q50 100 82 88' fill='none' stroke='%23ffd700' stroke-width='2' stroke-dasharray='3 3'/%3E%3Ccircle cx='26' cy='99' r='4' fill='%23ff2020'/%3E%3Ccircle cx='76' cy='97' r='4' fill='%232a8cff'/%3E%3Ccircle cx='66' cy='70' r='3.5' fill='%23ffd700'/%3E%3Ccircle cx='33' cy='68' r='3.5' fill='%23ff2020'/%3E%3Cpolygon points='50,0 53,7 61,7 55,12 57,20 50,15 43,20 45,12 39,7 47,7' fill='%23ffd700' stroke='%23fff3a0' stroke-width='1'/%3E%3C/svg%3E");
+  }
+  .christmas-mode .starburst:nth-child(2) {
+    padding-top: 22px;
+    text-shadow: 0 0 3px #4a2208, 1px 1px 0 #4a2208;
+    background-image: var(--xmas-gingerbread);
+  }
+  .christmas-mode .starburst:nth-child(3) {
+    padding-top: 22px;
+    color: #fff3a0;
+    text-shadow: 0 0 3px #5a0000, 1px 1px 0 #5a0000;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115'%3E%3Ccircle cx='50' cy='5' r='4' fill='none' stroke='%23ffd700' stroke-width='2'/%3E%3Crect x='40' y='9' width='20' height='12' rx='2' fill='%23d4a017' stroke='%23fff3a0' stroke-width='1'/%3E%3Ccircle cx='50' cy='67' r='46' fill='%23d10f1f' stroke='%23ffd700' stroke-width='2'/%3E%3Cpath d='M7 52 Q50 64 93 52' fill='none' stroke='%23ffd700' stroke-width='3'/%3E%3Cpath d='M7 84 Q50 96 93 84' fill='none' stroke='%23ffd700' stroke-width='3'/%3E%3Cellipse cx='32' cy='42' rx='9' ry='5' transform='rotate(-35 32 42)' fill='%23fff' opacity='0.45'/%3E%3C/svg%3E");
+  }
+  /* christmas mode: light strings + decorations around each section header */
+  .christmas-mode h2.section {
+    position: relative;
+    margin-top: 28px;
+    margin-bottom: 20px;
+  }
+  .section-lights {
+    position: absolute;
+    inset: -11px;
+    pointer-events: none;
+  }
+  .section-decor {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 24px;
+    line-height: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6));
+  }
+  .section-decor.left { left: 16px; }
+  .section-decor.right { right: 16px; }
+  .section-decor .gingerbread {
+    display: inline-block;
+    width: 22px;
+    height: 26px;
+    background: var(--xmas-gingerbread) center / contain no-repeat;
+  }
+  /* ============ NEW YEAR'S MODE (newyears-mode on <body>) ============ */
+  /* reuses the christmas light strings, corner pieces, section header lights and snowfall engine (as confetti) */
+  .newyears-mode .light-string { border-color: #5c4a00; }
+  .newyears-mode .bulb::before { background: #b8960c; }
+  .newyears-mode .bulb:nth-child(4n+1) { color: #ffd700; }
+  .newyears-mode .bulb:nth-child(4n+2) { color: #f4f6ff; }
+  .newyears-mode .bulb:nth-child(4n+3) { color: #ff4fd8; }
+  .newyears-mode .bulb:nth-child(4n)   { color: #3fd0ff; }
+  .newyears-mode .xmas-tree { animation-name: nyburst; }
+  @keyframes nyburst {
+    from { transform: scale(0.85); filter: drop-shadow(0 0 4px rgba(255,79,216,0.5)); }
+    to   { transform: scale(1.1); filter: drop-shadow(0 0 14px rgba(255,215,0,0.9)); }
+  }
+  .confetti {
+    position: absolute;
+    top: -30px;
+    width: 7px;
+    height: 12px;
+    border-radius: 1px;
+    animation: snowfall linear infinite, confettiflip ease-in-out infinite alternate;
+  }
+  @keyframes confettiflip {
+    from { transform: translateX(-30px) rotateZ(0deg) rotateY(0deg); }
+    to   { transform: translateX(30px) rotateZ(220deg) rotateY(360deg); }
+  }
+  .newyears-mode h2.section {
+    position: relative;
+    margin-top: 28px;
+    margin-bottom: 20px;
+  }
+  /* logo: gold glitter letters on a midnight sky + a party scene */
+  .newyears-mode .titleblock {
+    border-color: #ffd700;
+    background: linear-gradient(180deg, #05051f 0, #0d0b3a 300px, #330033 420px);
+    box-shadow: 0 0 0 3px #c0c0c0, 0 0 24px rgba(255,215,0,0.45);
+  }
+  .newyears-mode .titleblock h1:not(.italy-mode) {
+    color: #ffd700;
+    background: linear-gradient(100deg,
+      #b8860b 0%, #ffd700 18%, #fff8d0 26%, #ffd700 34%, #b8860b 50%,
+      #ffd700 68%, #ffffff 76%, #ffd700 84%, #b8860b 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter:
+      drop-shadow(0 -2px 0 #ffffff)
+      drop-shadow(3px 3px 0 #5a1f9a)
+      drop-shadow(0 0 10px rgba(255,215,0,0.7));
+    animation: goldshine 3s linear infinite;
+  }
+  @keyframes goldshine {
+    to { background-position: -200% 0; }
+  }
+  .ny-scene,
+  .ny-ground { display: none; }
+  .newyears-mode .ny-scene { display: block; }
+  .newyears-mode .ny-ground {
+    display: block;
+    position: relative;
+    height: 74px;
+    margin: 4px -10px 10px;
+  }
+  .ny-scene span,
+  .ny-ground span {
+    position: absolute;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6));
+  }
+  .ny-scene .flank { font-size: 40px; top: 52px; animation: nypop 1.8s ease-in-out infinite; }
+  @keyframes nypop {
+    0%   { transform: scale(0.4); opacity: 0; }
+    30%  { transform: scale(1.15); opacity: 1; }
+    70%  { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.3); opacity: 0; }
+  }
+  .ny-ground .big   { font-size: 50px; bottom: 12px; }
+  .ny-ground .small { font-size: 32px; bottom: 14px; }
+  .ny-ground .ny-year {
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-family: "Impact", "Arial Black", sans-serif;
+    font-size: 30px;
+    letter-spacing: 2px;
+    color: #ffd700;
+    text-shadow: 2px 2px 0 #5a1f9a, 0 0 12px rgba(255,215,0,0.8);
+    animation: nyyear 1.6s step-start infinite;
+  }
+  @keyframes nyyear {
+    0%, 100% { color: #ffd700; }
+    50% { color: #fff8d0; }
+  }
+  .ny-tinsel {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 12px;
+    background:
+      repeating-linear-gradient(90deg, #ffd700 0 6px, #f4f6ff 6px 10px, #ff4fd8 10px 16px, #3fd0ff 16px 20px);
+    box-shadow: 0 0 10px rgba(255,215,0,0.7);
+    pointer-events: none;
+  }
+  @media (max-width: 700px) {
+    .ny-scene .flank,
+    .ny-ground .small { display: none; }
+    .ny-ground .big { font-size: 34px; }
+    .ny-ground .ny-year { font-size: 20px; }
+  }
+  /* badges become a firework, a party hat and a disco ball */
+  .newyears-mode .starburst {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    width: 100px;
+    height: 115px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: center / contain no-repeat;
+    color: #fff;
+    font-size: 12px;
+    filter: drop-shadow(0 0 8px rgba(255,215,0,0.35));
+  }
+  .newyears-mode .starburst:nth-child(1) {
+    padding-top: 6px;
+    text-shadow: 0 0 3px #1a0b3a, 1px 1px 0 #1a0b3a;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115'%3E%3Cline x1='84.0' y1='60.0' x2='96.0' y2='60.0' stroke='%23ffd700' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='100.0' cy='60.0' r='3.5' fill='%23ffd700'/%3E%3Cline x1='81.4' y1='73.0' x2='92.5' y2='77.6' stroke='%23ff4fd8' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='96.2' cy='79.1' r='3.5' fill='%23ff4fd8'/%3E%3Cline x1='74.0' y1='84.0' x2='82.5' y2='92.5' stroke='%233fd0ff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='85.4' cy='95.4' r='3.5' fill='%233fd0ff'/%3E%3Cline x1='63.0' y1='91.4' x2='67.6' y2='102.5' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='69.1' cy='106.2' r='3.5' fill='%23ffffff'/%3E%3Cline x1='50.0' y1='94.0' x2='50.0' y2='106.0' stroke='%23ffd700' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='50.0' cy='110.0' r='3.5' fill='%23ffd700'/%3E%3Cline x1='37.0' y1='91.4' x2='32.4' y2='102.5' stroke='%23ff4fd8' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='30.9' cy='106.2' r='3.5' fill='%23ff4fd8'/%3E%3Cline x1='26.0' y1='84.0' x2='17.5' y2='92.5' stroke='%233fd0ff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='14.6' cy='95.4' r='3.5' fill='%233fd0ff'/%3E%3Cline x1='18.6' y1='73.0' x2='7.5' y2='77.6' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='3.8' cy='79.1' r='3.5' fill='%23ffffff'/%3E%3Cline x1='16.0' y1='60.0' x2='4.0' y2='60.0' stroke='%23ffd700' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='0.0' cy='60.0' r='3.5' fill='%23ffd700'/%3E%3Cline x1='18.6' y1='47.0' x2='7.5' y2='42.4' stroke='%23ff4fd8' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='3.8' cy='40.9' r='3.5' fill='%23ff4fd8'/%3E%3Cline x1='26.0' y1='36.0' x2='17.5' y2='27.5' stroke='%233fd0ff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='14.6' cy='24.6' r='3.5' fill='%233fd0ff'/%3E%3Cline x1='37.0' y1='28.6' x2='32.4' y2='17.5' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='30.9' cy='13.8' r='3.5' fill='%23ffffff'/%3E%3Cline x1='50.0' y1='26.0' x2='50.0' y2='14.0' stroke='%23ffd700' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='50.0' cy='10.0' r='3.5' fill='%23ffd700'/%3E%3Cline x1='63.0' y1='28.6' x2='67.6' y2='17.5' stroke='%23ff4fd8' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='69.1' cy='13.8' r='3.5' fill='%23ff4fd8'/%3E%3Cline x1='74.0' y1='36.0' x2='82.5' y2='27.5' stroke='%233fd0ff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='85.4' cy='24.6' r='3.5' fill='%233fd0ff'/%3E%3Cline x1='81.4' y1='47.0' x2='92.5' y2='42.4' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='96.2' cy='40.9' r='3.5' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='60' r='31' fill='%231a0b3a' stroke='%23ffd700' stroke-width='2.5'/%3E%3C/svg%3E");
+  }
+  .newyears-mode .starburst:nth-child(2) {
+    padding-top: 50px;
+    text-shadow: 0 0 3px #2a0050, 1px 1px 0 #2a0050, -1px -1px 0 #2a0050;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115'%3E%3Cdefs%3E%3CclipPath id='h'%3E%3Cpolygon points='50,10 98,106 2,106'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpolygon points='50,10 98,106 2,106' fill='%235a1f9a'/%3E%3Cg clip-path='url(%23h)' stroke-width='9'%3E%3Cline x1='-10' y1='40' x2='110' y2='70' stroke='%23ffd700'/%3E%3Cline x1='-10' y1='78' x2='110' y2='108' stroke='%23ff4fd8'/%3E%3C/g%3E%3Cpolygon points='50,10 98,106 2,106' fill='none' stroke='%23ffd700' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M2 106 L10 113 L18 106 L26 113 L34 106 L42 113 L50 106 L58 113 L66 106 L74 113 L82 106 L90 113 L98 106' fill='none' stroke='%233fd0ff' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='8' r='7' fill='%23ffd700'/%3E%3Ccircle cx='47' cy='5' r='2' fill='%23fff'/%3E%3C/svg%3E");
+  }
+  .newyears-mode .starburst:nth-child(3) {
+    padding-top: 22px;
+    text-shadow: 0 0 3px #1a1d2b, 1px 1px 0 #1a1d2b, -1px -1px 0 #1a1d2b;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115'%3E%3Cdefs%3E%3CradialGradient id='g' cx='0.35' cy='0.3' r='0.8'%3E%3Cstop offset='0' stop-color='%23f4f6ff'/%3E%3Cstop offset='0.55' stop-color='%239aa0b4'/%3E%3Cstop offset='1' stop-color='%234a4f63'/%3E%3C/radialGradient%3E%3CclipPath id='b'%3E%3Ccircle cx='50' cy='67' r='45'/%3E%3C/clipPath%3E%3C/defs%3E%3Cline x1='50' y1='0' x2='50' y2='22' stroke='%23c0c0c0' stroke-width='2'/%3E%3Ccircle cx='50' cy='67' r='45' fill='url(%23g)'/%3E%3Cg clip-path='url(%23b)' stroke='%233a3f52' stroke-width='1.2' fill='none'%3E%3Cline x1='0' y1='28' x2='100' y2='28'/%3E%3Cline x1='0' y1='37' x2='100' y2='37'/%3E%3Cline x1='0' y1='46' x2='100' y2='46'/%3E%3Cline x1='0' y1='55' x2='100' y2='55'/%3E%3Cline x1='0' y1='64' x2='100' y2='64'/%3E%3Cline x1='0' y1='73' x2='100' y2='73'/%3E%3Cline x1='0' y1='82' x2='100' y2='82'/%3E%3Cline x1='0' y1='91' x2='100' y2='91'/%3E%3Cline x1='0' y1='100' x2='100' y2='100'/%3E%3Cline x1='0' y1='109' x2='100' y2='109'/%3E%3Cline x1='10' y1='20' x2='10' y2='115'/%3E%3Cline x1='19' y1='20' x2='19' y2='115'/%3E%3Cline x1='28' y1='20' x2='28' y2='115'/%3E%3Cline x1='37' y1='20' x2='37' y2='115'/%3E%3Cline x1='46' y1='20' x2='46' y2='115'/%3E%3Cline x1='55' y1='20' x2='55' y2='115'/%3E%3Cline x1='64' y1='20' x2='64' y2='115'/%3E%3Cline x1='73' y1='20' x2='73' y2='115'/%3E%3Cline x1='82' y1='20' x2='82' y2='115'/%3E%3Cline x1='91' y1='20' x2='91' y2='115'/%3E%3C/g%3E%3Crect x='22' y='36' width='8' height='8' fill='%23fff' opacity='0.8'/%3E%3Crect x='67' y='81' width='8' height='8' fill='%23ff4fd8' opacity='0.7'/%3E%3Crect x='58' y='36' width='8' height='8' fill='%233fd0ff' opacity='0.7'/%3E%3Ccircle cx='50' cy='67' r='45' fill='none' stroke='%23ffd700' stroke-width='2'/%3E%3C/svg%3E");
+  }
+  /* new year's sale: shop-sale + newyears-mode */
+  .shop-sale .sale-banner.sale-newyears,
+  .shop-sale.newyears-mode .sale-banner.sale-halloween { display: none; }
+  .shop-sale.newyears-mode .sale-banner.sale-newyears {
+    display: block;
+    background: #0d0b2a;
+    border: 4px ridge #ffd700;
+    box-shadow: 0 0 22px rgba(255,215,0,0.45), 0 0 10px rgba(255,79,216,0.5) inset;
+  }
+  .sale-newyears .sale-title {
+    color: #ffd700;
+    animation: nylights 1.6s step-start infinite;
+  }
+  .sale-newyears .sale-sub { color: #f4f6ff; }
+  @keyframes nylights {
+    0%, 100% { text-shadow: 0 0 8px #ff4fd8, 0 0 20px #ffd700; }
+    50% { text-shadow: 0 0 8px #3fd0ff, 0 0 20px #ff4fd8; }
+  }
+  .shop-sale.newyears-mode table.pricelist .sale-price {
+    color: #ffd700;
+    text-shadow: 0 0 6px #ff4fd8;
+  }
+  .shop-sale.newyears-mode table.pricelist .sale-price::before { content: "\1F942  "; }
+  .shop-offline.shop-sale.newyears-mode .sale-banner.sale-newyears,
+  .shop-vacation.shop-sale.newyears-mode .sale-banner.sale-newyears,
+  .shop-thanksgiving.shop-sale.newyears-mode .sale-banner.sale-newyears { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .ny-scene .flank, .ny-ground .ny-year, .newyears-mode .titleblock h1 { animation: none; }
+  }
+  @keyframes starburst-spinin {
+    from { transform: rotate(calc(var(--dir, 1) * 360deg)) scale(0.3); opacity: 0; }
+    to   { transform: rotate(-8deg) scale(1); opacity: 1; }
+  }
+  .layout {
+    display: table;
+    width: 100%;
+    border-spacing: 8px;
+  }
+  .row { display: table-row; }
+  .sidebar {
+    display: table-cell;
+    width: 200px;
+    vertical-align: top;
+    background: #000066;
+    border: 4px ridge #00ffff;
+    padding: 8px;
+  }
+  .mainbar {
+    display: table-cell;
+    vertical-align: top;
+    background: #1a001a;
+    border: 4px ridge #ff00ff;
+    padding: 12px;
+  }
+  .sidebar h3 {
+    background: #ff0000;
+    color: #ffff00;
+    padding: 4px;
+    margin: 0 0 6px 0;
+    border: 2px outset #ffff00;
+    text-align: center;
+  }
+  .navlist { list-style: none; padding: 0; margin: 0 0 16px 0; }
+  .navlist li { margin: 4px 0; }
+  .navlist a {
+    display: block;
+    background: #000033;
+    border: 2px outset #00ff00;
+    padding: 4px 6px;
+    color: #00ff00;
+    text-decoration: none;
+  }
+  .navlist a:hover { background: #00ff00; color: #000033; }
+  .webring {
+    border: 2px inset #ffff00;
+    background: #330000;
+    padding: 6px;
+    text-align: center;
+    font-size: 12px;
+    margin-top: 10px;
+  }
+  h2.section {
+    background: linear-gradient(90deg, #ff0000, #ff9900, #ffff00, #00ff00, #0099ff, #6600ff, #ff0000);
+    background-size: 300% 100%;
+    animation: rainbowscroll 6s linear infinite;
+    color: #000;
+    padding: 6px 10px;
+    border: 3px outset #fff;
+    font-family: "Impact", sans-serif;
+    letter-spacing: 1px;
+  }
+  @keyframes rainbowscroll {
+    from { background-position: 0% 50%; }
+    to   { background-position: 150% 50%; }
+  }
+  .gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin: 12px 0;
+  }
+  .gallery-viewport {
+    overflow: hidden;
+    padding-top: 12px;
+    margin: 0 0 12px;
+  }
+  .gallery-track {
+    display: flex;
+    transition: transform 0.6s ease;
+  }
+  .gallery-page {
+    min-width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: flex-start;
+    gap: 10px;
+    justify-content: center;
+  }
+  .gallery-dots {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .gallery-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #000;
+    border: 2px solid #00ffff;
+    padding: 0;
+    cursor: pointer;
+  }
+  .gallery-dot.active {
+    background: #00ffff;
+    box-shadow: 0 0 6px #00ffff;
+  }
+  .polaroid {
+    background: #fff;
+    padding: 8px 8px 24px 8px;
+    width: 150px;
+    transform: rotate(var(--r, -3deg));
+    box-shadow: 3px 3px 8px rgba(0,0,0,0.6);
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    cursor: pointer;
+  }
+  .questpopup.polaroid-popup {
+    position: fixed;
+    z-index: 1000;
+    pointer-events: none;
+    top: 50%;
+    left: 50%;
+    width: auto;
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow: auto;
+    padding: 14px;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  .questpopup.polaroid-popup img {
+    max-height: 78vh;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+  .questpopup.polaroid-popup::before {
+    display: none;
+  }
+  .polaroid .swatch {
+    width: 100%;
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    color: #fff;
+    background: #111;
+    overflow: hidden;
+  }
+  .polaroid .swatch img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .polaroid .cap {
+    font-family: "Comic Sans MS", cursive;
+    color: #000;
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .polaroid .cal {
+    font-family: "Courier New", monospace;
+    color: #660000;
+    font-size: 10px;
+  }
+  .polaroid .spicy {
+    position: absolute;
+    top: -8px; right: -8px;
+    background: #ff0000;
+    color: #ffff00;
+    font-size: 9px;
+    font-weight: bold;
+    padding: 3px 5px;
+    border: 1px solid #000;
+    transform: rotate(10deg);
+  }
+  table.pricelist {
+    width: 100%;
+    border-collapse: collapse;
+    background: #000;
+    margin: 10px 0;
+  }
+  table.pricelist th {
+    background: #ff00ff;
+    color: #000;
+    border: 2px solid #00ffff;
+    padding: 6px;
+  }
+  table.pricelist td {
+    border: 2px solid #00ffff;
+    padding: 6px;
+    color: #00ff00;
+  }
+  table.pricelist tr:nth-child(even) td { background: #110022; }
+  table.pricelist td.oos {
+    color: #ff0000;
+    font-weight: bold;
+    animation: blinker 1s step-start infinite;
+  }
+  table.pricelist td.unavail {
+    color: #ffff00;
+    font-weight: bold;
+    animation: blinker 1s step-start infinite;
+  }
+  table.pricelist td.unavail.oos {
+    color: #ff0000;
+  }
+  table.pricelist .offline-msg {
+    display: none;
+    color: #ffff00;
+    font-weight: bold;
+    animation: blinker 1s step-start infinite;
+  }
+  .shop-offline table.pricelist .price:not(.always-on) { display: none; }
+  .shop-offline table.pricelist .offline-msg { display: inline; }
+  .shop-offline:not(.shop-vacation) table.pricelist .always-on + .offline-msg { display: none; }
+  .alarmclock.backlog-offline { display: none; }
+  .shop-offline .alarmclock.backlog-offline { display: block; }
+  .shop-offline #backlogClock { display: none; }
+  /* vacation mode: add class "shop-vacation" to <body> */
+  .shop-vacation table.pricelist .price { display: none; }
+  .shop-vacation table.pricelist .offline-msg { display: inline; }
+  .alarmclock.backlog-vacation { display: none; }
+  .shop-vacation .alarmclock.backlog-vacation { display: block; }
+  .shop-vacation #backlogClock,
+  .shop-vacation .alarmclock.backlog-offline,
+  .shop-vacation .order-btn { display: none; }
+  /* thanksgiving mode: add class "shop-thanksgiving" to <body> (vacation, but turkey) */
+  .shop-thanksgiving table.pricelist .price { display: none; }
+  .shop-thanksgiving table.pricelist .offline-msg { display: inline; color: #ff9900; }
+  .alarmclock.backlog-thanksgiving { display: none; }
+  .shop-thanksgiving .alarmclock.backlog-thanksgiving { display: block; }
+  .shop-thanksgiving #backlogClock,
+  .shop-thanksgiving .alarmclock.backlog-offline,
+  .shop-thanksgiving .alarmclock.backlog-vacation,
+  .shop-thanksgiving .order-btn,
+  .shop-thanksgiving table.pricelist .sale-price,
+  .shop-thanksgiving .sale-banner,
+  .shop-thanksgiving.shop-sale.christmas-mode .sale-banner.sale-christmas { display: none !important; }
+  .alarmclock.backlog-thanksgiving {
+    margin-top: 10px;
+    background: linear-gradient(180deg, #2a1200, #120600);
+    border: 6px solid #cc5500;
+    border-image: repeating-linear-gradient(-45deg, #cc5500 0, #cc5500 10px, #ffcc00 10px, #ffcc00 20px, #8b3a00 20px, #8b3a00 30px) 6;
+    box-shadow: 0 0 24px rgba(255,140,0,0.55);
+  }
+  .backlog-thanksgiving .bellrow { font-size: 26px; letter-spacing: 6px; }
+  .backlog-thanksgiving .maint-title {
+    font-family: "Courier New", monospace;
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: #ffcc00;
+    text-shadow: 0 0 8px #ff6600, 0 0 22px rgba(204,85,0,0.8);
+    animation: blinker 1s step-start infinite;
+  }
+  .backlog-thanksgiving .clocklabel { color: #ffcc99; }
+  .backlog-thanksgiving .tg-note {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #ffd700;
+    font-style: italic;
+  }
+  .christmas-mode .backlog-thanksgiving .xmas-only { display: block; }
+  .christmas-mode .backlog-thanksgiving .normal-only { display: none; }
+  .christmas-mode .backlog-thanksgiving .tg-note.xmas-only { color: #99ffbb; }
+  /* sale mode: add class "shop-sale" to <body> (offline/vacation still win) */
+  table.pricelist .sale-price,
+  .sale-banner { display: none; }
+  .shop-sale table.pricelist .sale-price {
+    display: inline;
+    margin-left: 8px;
+    color: #ff9900;
+    font-weight: bold;
+    text-shadow: 0 0 6px #ff6600;
+  }
+  .shop-sale table.pricelist .sale-price::before { content: "\1F383  "; }
+  .shop-sale table.pricelist .price.has-sale {
+    color: #888;
+    text-decoration: line-through;
+    text-decoration-color: #ff0000;
+    text-decoration-thickness: 2px;
+  }
+  .shop-sale .sale-banner {
+    display: block;
+    margin: 0 auto 12px;
+    padding: 10px;
+    text-align: center;
+    background: #1a0026;
+    border: 4px ridge #ff6600;
+    box-shadow: 0 0 22px rgba(255,102,0,0.55);
+  }
+  .sale-banner .sale-title {
+    font-family: "Courier New", monospace;
+    font-size: 26px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: #ff9900;
+    text-shadow: 0 0 8px #ff6600, 0 0 20px #9900ff;
+    animation: spookyflicker 3s infinite;
+  }
+  .sale-banner .sale-sub {
+    font-size: 13px;
+    color: #cc99ff;
+  }
+  @keyframes spookyflicker {
+    0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+    20%, 24%, 55% { opacity: 0.25; }
+  }
+  /* christmas sale: shop-sale + christmas-mode swaps in the christmas banner */
+  .shop-sale .sale-banner.sale-christmas,
+  .shop-sale.christmas-mode .sale-banner.sale-halloween { display: none; }
+  .shop-sale.christmas-mode .sale-banner.sale-christmas {
+    display: block;
+    background: #001a0a;
+    border: 4px ridge #ff0000;
+    box-shadow: 0 0 22px rgba(0,255,102,0.45), 0 0 10px rgba(255,0,0,0.5) inset;
+  }
+  .sale-christmas .sale-title {
+    color: #ffffff;
+    text-shadow: 0 0 8px #ff0000, 0 0 20px #00ff66;
+    animation: xmaslights 1.6s step-start infinite;
+  }
+  .sale-christmas .sale-sub { color: #99ffbb; }
+  @keyframes xmaslights {
+    0%, 100% { text-shadow: 0 0 8px #ff0000, 0 0 20px #00ff66; }
+    50% { text-shadow: 0 0 8px #00ff66, 0 0 20px #ff0000; }
+  }
+  .shop-sale.christmas-mode table.pricelist .sale-price {
+    color: #ff3333;
+    text-shadow: 0 0 6px #00ff66;
+  }
+  .shop-sale.christmas-mode table.pricelist .sale-price::before { content: "\1F384  "; }
+  .shop-offline table.pricelist .sale-price,
+  .shop-vacation table.pricelist .sale-price,
+  .shop-offline .sale-banner,
+  .shop-vacation .sale-banner,
+  .shop-offline.shop-sale.christmas-mode .sale-banner.sale-christmas,
+  .shop-vacation.shop-sale.christmas-mode .sale-banner.sale-christmas { display: none; }
+  .backlog-offline .maint-title,
+  .backlog-vacation .maint-title {
+    font-family: "Courier New", monospace;
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: #ffff00;
+    text-shadow: 0 0 8px #ffff00, 0 0 22px rgba(255,255,0,0.6);
+    animation: blinker 1s step-start infinite;
+  }
+  /* christmas mode maintenance box: santa's workshop */
+  .xmas-only { display: none; }
+  .christmas-mode .backlog-offline .xmas-only { display: block; }
+  .christmas-mode .backlog-offline .normal-only { display: none; }
+  .christmas-mode .alarmclock.backlog-offline {
+    position: relative;
+    margin-top: 10px;
+    padding: 22px 30px 16px;
+    background: linear-gradient(180deg, #06240f, #001208);
+    border: 6px solid #ff1a1a;
+    border-image: repeating-linear-gradient(-45deg, #ff1a1a 0, #ff1a1a 10px, #fff 10px, #fff 20px) 6;
+    box-shadow: 0 0 24px rgba(255,32,32,0.55), 0 0 10px rgba(0,255,102,0.35) inset !important; /* beats the inline glow */
+  }
+  .christmas-mode .backlog-offline .xmas-snowcap {
+    top: 0;
+  }
+  .christmas-mode .backlog-offline .bellrow {
+    font-size: 26px;
+    letter-spacing: 6px;
+  }
+  .christmas-mode .backlog-offline .maint-title {
+    color: #ffffff;
+    text-shadow: 0 0 8px #ff1a1a, 0 0 20px #00ff66;
+    animation: xmaslights 1.6s step-start infinite;
+  }
+  .christmas-mode .backlog-offline .clocklabel { color: #99ffbb; }
+  .christmas-mode .backlog-offline .elf-note {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #ffd700;
+    font-style: italic;
+  }
+  .christmas-mode.shop-offline table.pricelist .offline-msg { color: #ff3333; text-shadow: 0 0 6px #00ff66; }
+  .guestbook {
+    border: 3px ridge #ffff00;
+    background: #000;
+    padding: 10px;
+    font-size: 13px;
+  }
+  .guestbook .entry {
+    border-bottom: 1px dotted #00ff00;
+    padding: 6px 0;
+  }
+  .guestbook .who { color: #ff66ff; font-weight: bold; }
+  .footer {
+    text-align: center;
+    margin-top: 16px;
+    padding: 10px;
+    border-top: 4px double #ffff00;
+    font-size: 12px;
+    color: #00ffff;
+  }
+  .badgerow {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 10px 0;
+  }
+  .badge88 {
+    width: 88px;
+    height: 31px;
+    border: 1px solid #fff;
+    background: #000;
+    color: #0f0;
+    font-size: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .orderflow {
+    background: #000;
+    border: 3px ridge #00ffff;
+    border-radius: 6px;
+    padding: 14px 20px;
+    margin: 16px 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #ccffcc;
+    text-align: left;
+    box-shadow: 0 0 14px rgba(0,255,255,0.35);
+  }
+  .orderflow h3 {
+    margin: 0 0 10px 0;
+    text-align: center;
+    font-family: "Impact", sans-serif;
+    letter-spacing: 1px;
+    font-size: 17px;
+    color: #ffff00;
+    text-shadow: 1px 1px 0 #ff00ff, 0 0 10px rgba(255,255,0,0.5);
+  }
+  .orderflow ol {
+    margin: 0;
+    padding-left: 22px;
+  }
+  .orderflow li {
+    margin: 8px 0;
+  }
+  .orderflow li::marker {
+    color: #ff9900;
+    font-weight: bold;
+  }
+  .orderflow strong {
+    color: #ffff00;
+  }
+  .orderflow a {
+    font-weight: bold;
+  }
+  .badge88.badge-link {
+    cursor: pointer;
+  }
+  .badge88.badge-link:hover,
+  .badge88.badge-link:focus {
+    background: #00ff00;
+    color: #000;
+  }
+
+  /* ============ KOREA OVERLAY ============ */
+  .korea-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .korea-overlay.open { display: flex; }
+  .korea-iframe {
+    width: min(90vw, 900px);
+    height: min(85vh, 700px);
+    border: none;
+    background: transparent;
+  }
+
+  .ufo-trigger {
+    cursor: pointer;
+  }
+  .ufo-trigger:hover,
+  .ufo-trigger:focus {
+    color: #fff;
+    text-shadow: 0 0 6px #0f0;
+  }
+
+  /* ============ UFO OVERLAY ============ */
+  .ufo-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .ufo-overlay.open { display: flex; }
+  .ufo-iframe {
+    width: min(90vw, 900px);
+    height: min(85vh, 700px);
+    border: none;
+    background: transparent;
+  }
+  .counterbox {
+    text-align: center;
+    margin: 10px 0;
+    font-family: "Courier New", monospace;
+  }
+  .odometer {
+    display: inline-block;
+    background: #000;
+    color: #ff0000;
+    padding: 6px 10px;
+    letter-spacing: 4px;
+    border: 3px inset #888;
+    font-size: 22px;
+  }
+  .hr90 {
+    height: 6px;
+    background: repeating-linear-gradient(90deg, #ff0000, #ff9900, #ffff00, #00ff00, #00ffff, #6600ff, #ff00ff, #ff0000 8px);
+    border: none;
+    margin: 14px 0;
+  }
+
+  /* ============ BACKLOG ALARM CLOCK ============ */
+  .backlogbox {
+    text-align: center;
+    margin: 10px 0 16px 0;
+  }
+  .alarmclock {
+    display: inline-block;
+    background: #000;
+    border: 4px inset #888;
+    border-radius: 10px;
+    padding: 14px 26px;
+    box-shadow: 0 0 22px rgba(255,0,0,0.45);
+    transition: box-shadow 0.6s ease;
+  }
+  .alarmclock.settled {
+    box-shadow: 0 0 22px rgba(0,255,0,0.5);
+  }
+  .alarmclock.settled.level-yellow {
+    box-shadow: 0 0 22px rgba(255,255,0,0.5);
+  }
+  .alarmclock.settled.level-red {
+    box-shadow: 0 0 22px rgba(255,0,0,0.5);
+  }
+  .alarmclock .bellrow {
+    font-size: 20px;
+    margin-bottom: 2px;
+    display: inline-block;
+    animation: bellring 0.5s ease-in-out infinite;
+    transform-origin: top center;
+  }
+  .alarmclock.settled .bellrow {
+    animation: none;
+  }
+  @keyframes bellring {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-14deg); }
+    75% { transform: rotate(14deg); }
+  }
+  .clockdigits {
+    font-family: "Courier New", monospace;
+    font-size: 32px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: #ff0000;
+    text-shadow: 0 0 8px #ff0000, 0 0 22px rgba(255,0,0,0.6);
+    min-width: 260px;
+    transition: color 0.6s ease, text-shadow 0.6s ease;
+  }
+  .clockdigits.settle {
+    color: #00ff00;
+    text-shadow: 0 0 8px #00ff00, 0 0 22px rgba(0,255,0,0.6);
+  }
+  .clockdigits.settle.level-yellow {
+    color: #ffff00;
+    text-shadow: 0 0 8px #ffff00, 0 0 22px rgba(255,255,0,0.6);
+  }
+  .clockdigits.settle.level-red {
+    color: #ff0000;
+    text-shadow: 0 0 8px #ff0000, 0 0 22px rgba(255,0,0,0.6);
+  }
+  .clockdigits.flip {
+    animation: digitflip 0.15s ease-out;
+  }
+  @keyframes digitflip {
+    0% { transform: scaleY(0.15); filter: blur(2px); opacity: 0.3; }
+    55% { transform: scaleY(1.15); filter: blur(0); opacity: 1; }
+    100% { transform: scaleY(1); }
+  }
+  .clocklabel {
+    font-size: 11px;
+    color: #ffff00;
+    margin-top: 8px;
+    letter-spacing: 1px;
+  }
+  .clocklabel.settle {
+    color: #00ff00;
+    animation: blinker 1s step-start infinite;
+  }
+  .clocklabel.settle.level-yellow {
+    color: #ffff00;
+  }
+  .clocklabel.settle.level-red {
+    color: #ff0000;
+  }
+  .batchstatus {
+    font-family: "Impact", "Arial Black", sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: #00ffff;
+    text-shadow: 1px 1px 0 #ff00ff, 0 0 10px rgba(0,255,255,0.5);
+    margin: 2px 0 6px 0;
+  }
+  .batchstatus.lastcall {
+    color: #ff3333;
+    text-shadow: 1px 1px 0 #ffff00, 0 0 10px rgba(255,0,0,0.6);
+    animation: blinker 1s step-start infinite;
+  }
+  .batchlink { font-size: 11px; margin-top: 6px; }
+  #backlogClock .clocklabel { max-width: 340px; margin-left: auto; margin-right: auto; line-height: 1.4; }
+  #backlogClock .clocklabel.settle { animation: none; }
+  @media (max-width: 620px) {
+    .layout, .row, .sidebar, .mainbar { display: block; width: 100%; }
+    .sidebar { margin-bottom: 10px; }
+  }
+
+  /* ============ BOOMBOX WIDGET ============ */
+  .boombox {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    background: #111;
+    border: 3px outset #999;
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 999;
+    box-shadow: 0 0 16px rgba(0,255,0,0.35);
+  }
+  .boombox button {
+    background: #000;
+    color: #0f0;
+    border: 2px outset #0f0;
+    font-family: "Courier New", monospace;
+    font-weight: bold;
+    font-size: 16px;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+  .boombox button:active { border-style: inset; }
+  .boombox .track {
+    font-family: "Courier New", monospace;
+    color: #0f0;
+    font-size: 11px;
+    max-width: 130px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .boombox .eq {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 16px;
+  }
+  .boombox .eq span {
+    width: 3px;
+    background: #0f0;
+    animation: eqbounce 0.9s ease-in-out infinite;
+  }
+  .boombox .eq span:nth-child(1) { height: 40%; animation-delay: 0s; }
+  .boombox .eq span:nth-child(2) { height: 90%; animation-delay: 0.15s; }
+  .boombox .eq span:nth-child(3) { height: 60%; animation-delay: 0.3s; }
+  .boombox .eq span:nth-child(4) { height: 100%; animation-delay: 0.45s; }
+  .boombox .eq span:nth-child(5) { height: 50%; animation-delay: 0.6s; }
+  .boombox.paused .eq span { animation-play-state: paused; height: 15% !important; }
+  @keyframes eqbounce { 0%,100% { height: 20%; } 50% { height: 100%; } }
+  .boombox .vol {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .boombox .vol span {
+    color: #0f0;
+    font-size: 12px;
+  }
+  .boombox input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 60px;
+    height: 4px;
+    background: #063a06;
+    border: 1px solid #0f0;
+    outline: none;
+    cursor: pointer;
+  }
+  .boombox input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 10px;
+    height: 14px;
+    background: #0f0;
+    border: 1px solid #063a06;
+    cursor: pointer;
+  }
+  .boombox input[type="range"]::-moz-range-thumb {
+    width: 10px;
+    height: 14px;
+    background: #0f0;
+    border: 1px solid #063a06;
+    cursor: pointer;
+  }
+
+  /* ============ ATF PEEKERS (hide behind titleblock) ============ */
+  .atf-peek {
+    position: absolute;
+    width: 110px;
+    z-index: -1;
+    pointer-events: none;
+    transition: transform 3.5s ease-in-out;
+  }
+  .atf-peek img {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 0 14px rgba(0,0,0,0.75));
+  }
+  .christmas-mode .atf-peek { width: 165px; }
+  .atf-peek.spooked {
+    transition: transform 0.35s ease-in;
+  }
+  .atf-left {
+    left: 0;
+    transform: translateX(10%);
+  }
+  .atf-right {
+    right: 0;
+    transform: translateX(-10%);
+  }
+  .atf-left.peek {
+    transform: translateX(-97%);
+  }
+  .atf-right.peek {
+    transform: translateX(97%);
+  }
+
+  /* ============ QUEST POPUP (hover the logo) ============ */
+  .logo-wrap {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+  }
+  .mainbar > .logo-wrap {
+    display: block;
+    width: 100%;
+  }
+  .titleblock h1 { margin: 6px 0; position: relative; }
+  .titleblock h1::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    text-shadow: none;
+    background: linear-gradient(100deg,
+      transparent 30%,
+      rgba(255,255,255,0.95) 48%,
+      rgba(255,255,255,0.95) 52%,
+      transparent 70%);
+    background-size: 250% 100%;
+    background-position: 200% 0;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+  .titleblock h1.shine::after {
+    animation: logoshine 1.6s ease-out 1 forwards;
+  }
+  @keyframes logoshine {
+    from { background-position: 200% 0; }
+    to   { background-position: -50% 0; }
+  }
+  .questpopup {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 520px;
+    max-width: 82vw;
+    background: linear-gradient(180deg, #1a1200, #000);
+    border: 3px solid #ffe066;
+    border-radius: 8px;
+    box-shadow: 0 0 4px #000 inset, 0 0 22px rgba(255,224,102,0.65), 0 8px 20px rgba(0,0,0,0.7);
+    padding: 10px;
+    z-index: 50;
+    text-align: center;
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 6px) scale(0.7);
+    transform-origin: top center;
+    transition: opacity 0.25s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0.25s;
+  }
+  .logo-wrap:hover .questpopup,
+  .logo-wrap:focus .questpopup,
+  .logo-wrap:focus-within .questpopup {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 14px) scale(1);
+  }
+  .questpopup.polaroid-popup.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .questpopup::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 0 10px 10px 10px;
+    border-style: solid;
+    border-color: transparent transparent #ffe066 transparent;
+  }
+  .questheader {
+    font-family: "Impact", sans-serif;
+    letter-spacing: 1px;
+    color: #ffe066;
+    text-shadow: 0 0 8px #ff9900, 1px 1px 0 #000;
+    font-size: 15px;
+    margin-bottom: 8px;
+    animation: questglow 1.2s ease-in-out infinite;
+  }
+  @keyframes questglow {
+    0%, 100% { text-shadow: 0 0 6px #ff9900, 1px 1px 0 #000; }
+    50% { text-shadow: 0 0 16px #fff2b0, 1px 1px 0 #000; }
+  }
+  .questpopup img {
+    width: 100%;
+    height: auto;
+    border: 2px solid #ffe066;
+    border-radius: 4px;
+    background: #fff;
+    display: block;
+  }
+  .questfooter {
+    margin-top: 8px;
+    font-size: 10px;
+    color: #cbb87a;
+    font-style: italic;
+  }
+</style>
+</head>
+<body class="newyears-mode"><!-- add class="shop-offline" for UV printer maintenance, class="shop-vacation" to stop taking orders, class="shop-thanksgiving" to stop taking orders for thanksgiving, class="shop-sale" for sale prices, or class="christmas-mode" for the christmas floaters (with shop-sale it becomes the christmas sale), or class="newyears-mode" for new year's (with shop-sale it becomes the new year's sale; wins over christmas-mode) -->
+<div class="starfield-a" aria-hidden="true"></div>
+<div class="starfield-b" aria-hidden="true"></div>
+<div class="bg-floaters" aria-hidden="true">
+  <div class="floatpath floatpath1"><img src="img/c1.png" class="spincw" alt=""></div>
+  <div class="floatpath floatpath2"><img src="img/c2.png" class="spinccw" alt=""></div>
+  <div class="floatpath floatpath3"><img src="img/c3.png" class="spincw" alt=""></div>
+  <div class="floatpath floatpath4"><img src="img/c4.png" class="spinccw" alt=""></div>
+</div>
+<script>
+  // new year's mode wins over christmas mode if both are set
+  if (document.body.classList.contains('newyears-mode')) document.body.classList.remove('christmas-mode');
+  var isXmas = document.body.classList.contains('christmas-mode');
+  var isNewYears = document.body.classList.contains('newyears-mode');
+
+  // christmas mode: swap the floaters and atf peekers for their img/christmas/ versions
+  // new year's mode: uses img/newyears/ versions if they exist, otherwise keeps the regular images
+  if (isXmas || isNewYears) {
+    var imgDir = isXmas ? 'img/christmas/' : 'img/newyears/';
+    function swapImg(img){
+      var orig = img.getAttribute('src');
+      if (isNewYears) img.onerror = function(){ img.onerror = null; img.src = orig; };
+      img.src = orig.replace('img/', imgDir);
+    }
+    document.querySelectorAll('.bg-floaters img').forEach(swapImg);
+    document.addEventListener('DOMContentLoaded', function(){
+      document.querySelectorAll('.atf-peek img').forEach(swapImg);
+      var year = document.getElementById('nyYear');
+      if (year && isNewYears) {
+        var now = new Date();
+        var y = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
+        year.innerHTML = '&#9733; HAPPY NEW YEAR ' + y + ' &#9733;';
+      }
+    });
+
+    // snowflakes (christmas) or confetti (new year's) falling over the whole page
+    var snow = document.createElement('div');
+    snow.className = 'snowfall';
+    snow.setAttribute('aria-hidden', 'true');
+    var shapes = ['&#10052;', '&#10053;', '&#10054;', '&bull;'];
+    var confettiColors = ['#ffd700', '#f4f6ff', '#ff4fd8', '#3fd0ff', '#b8860b', '#9d4dff'];
+    for (var i = 0; i < 60; i++) {
+      var flake = document.createElement('span');
+      var fall = 8 + Math.random() * 12;
+      var sway = 2 + Math.random() * 3;
+      flake.style.left = (Math.random() * 100) + 'vw';
+      if (isNewYears) {
+        flake.className = 'confetti';
+        flake.style.background = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+        var size = 0.6 + Math.random() * 0.8;
+        flake.style.width = (7 * size).toFixed(1) + 'px';
+        flake.style.height = (12 * size).toFixed(1) + 'px';
+        flake.style.opacity = (0.6 + Math.random() * 0.4).toFixed(2);
+      } else {
+        flake.className = 'snowflake';
+        flake.innerHTML = shapes[Math.floor(Math.random() * shapes.length)];
+        flake.style.fontSize = (8 + Math.random() * 18) + 'px';
+        flake.style.opacity = (0.4 + Math.random() * 0.6).toFixed(2);
+      }
+      flake.style.animationDuration = fall + 's, ' + sway + 's';
+      flake.style.animationDelay = (-Math.random() * fall) + 's, ' + (-Math.random() * sway) + 's';
+      snow.appendChild(flake);
+    }
+    document.body.appendChild(snow);
+
+    // blinking light strings around the edges + a tree (christmas) or fireworks (new year's) in each corner
+    var frame = document.createElement('div');
+    frame.className = 'xmas-frame';
+    frame.setAttribute('aria-hidden', 'true');
+    ['tl', 'tr', 'bl', 'br'].forEach(function(corner, n){
+      var tree = document.createElement('div');
+      tree.className = 'xmas-tree ' + corner;
+      tree.innerHTML = isNewYears ? (n % 2 ? '&#127879;' : '&#127878;') : '&#127876;';
+      frame.appendChild(tree);
+    });
+    function addStrings(parent){
+      ['top', 'bottom', 'left', 'right'].forEach(function(side){
+        var el = document.createElement('div');
+        el.className = 'light-string ' + side;
+        parent.insertBefore(el, parent.firstChild);
+      });
+    }
+    addStrings(frame);
+    function hangLights(){
+      document.querySelectorAll('.light-string').forEach(function(el){
+        var vertical = el.classList.contains('left') || el.classList.contains('right');
+        var length = vertical ? el.offsetHeight : el.offsetWidth;
+        var section = !!el.closest('.section-lights');
+        var count = Math.max(section ? 1 : 4, Math.round(length / (section ? 26 : 34)));
+        el.innerHTML = new Array(count + 1).join('<span class="bulb"></span>');
+      });
+    }
+    document.body.appendChild(frame);
+    hangLights();
+
+    // light up each section header and stand some decorations at its ends
+    var decor = isNewYears ? {
+      tree: '&#129346;',
+      present: '&#127881;',
+      snowman: '&#127870;',
+      gingerbread: '&#127878;'
+    } : {
+      tree: '&#127876;',
+      present: '&#127873;',
+      snowman: '&#9731;&#65039;',
+      gingerbread: '<span class="gingerbread"></span>'
+    };
+    var sets = [
+      ['tree', 'present', 'gingerbread', 'snowman'],
+      ['snowman', 'gingerbread', 'present', 'tree'],
+      ['gingerbread', 'tree', 'snowman', 'present'],
+      ['present', 'snowman', 'tree', 'gingerbread']
+    ];
+    document.addEventListener('DOMContentLoaded', function(){
+      document.querySelectorAll('h2.section').forEach(function(h2, i){
+        var lights = document.createElement('div');
+        lights.className = 'section-lights';
+        lights.setAttribute('aria-hidden', 'true');
+        addStrings(lights);
+        h2.appendChild(lights);
+        var set = sets[i % sets.length];
+        var narrow = h2.offsetWidth < 360;
+        [['left', set.slice(0, narrow ? 1 : 2)], ['right', set.slice(2, narrow ? 3 : 4)]].forEach(function(side){
+          var el = document.createElement('span');
+          el.className = 'section-decor ' + side[0];
+          el.setAttribute('aria-hidden', 'true');
+          el.innerHTML = side[1].map(function(name){ return decor[name]; }).join('');
+          h2.appendChild(el);
+        });
+      });
+      hangLights();
+    });
+    var resizeTimer;
+    window.addEventListener('resize', function(){
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(hangLights, 150);
+    });
+  }
+</script>
+<div class="pagewrap">
+  <div class="marquee-top">
+    <div class="logo-wrap" tabindex="0">
+    <marquee behavior="scroll" scrollamount="6">
+      &raquo;&raquo;&raquo; WELCOME TO THE REGULUS ARMS INFORMATION SUPERHIGHWAY &laquo;&laquo;&laquo; UV PRINTED PMAGS &amp; GRIPS SHIPPED WHEREVER &raquo;&raquo;&raquo; SITE IS 100% AWESOME AND 56K MODEM FRIENDLY &laquo;&laquo;&laquo; NO DESIGN TOO WEIRD, WE'VE PRINTED WEIRDER &raquo;&raquo;&raquo;
+    </marquee>
+    <div class="questpopup">
+        <div class="questheader">&#9733; NEW LORE UNLOCKED &#9733;</div>
+        <center style="color:#00ff00;">**Superhighway** *(noun)* — A legendary class of roadway believed by some transportation scholars, conspiracy theorists, and anyone who has driven through Ohio at 2:00 AM to exist only once in human history. According to highly questionable sources, **Interstate 75 (I-75)** is the world's first, last, and only true Superhighway—a road so advanced that all other highways were quietly downgraded to "regular highways" sometime in the late 1950s. Stretching through the heart of the Midwest, I-75 is said to possess mysterious properties including the spontaneous generation of orange construction barrels, the ability to make a three-hour trip take anywhere from two hours to the heat death of the universe, and an inexplicable attraction to left-lane campers. Despite decades of investigation, no evidence has been found of a second Superhighway, leading experts to conclude that either I-75 achieved perfection on the first attempt or the Department of Transportation misplaced the blueprints.
+        </center>
+        <div class="questfooter">not to be confused with a turnpike</div>
+      </div>
+    </div>
+  </div>
+  <div class="titleblock">
+    <div class="atf-peek atf-left" id="atfLeft" aria-hidden="true"><img src="img/atf-left.png" alt=""></div>
+    <div class="atf-peek atf-left" id="atfLeft2" aria-hidden="true"><img src="img/atf-left.png" alt=""></div>
+    <div class="atf-peek atf-right" id="atfRight" aria-hidden="true"><img src="img/atf-right.png" alt=""></div>
+    <div class="atf-peek atf-right" id="atfRight2" aria-hidden="true"><img src="img/atf-right.png" alt=""></div>
+    <div class="xmas-scene" aria-hidden="true">
+      <div class="xmas-snowcap"></div>
+      <span class="flank" style="left:12%;">&#9731;&#65039;</span>
+      <span class="flank" style="right:12%; animation-delay:1.2s;">&#127877;</span>
+    </div>
+    <div class="ny-scene" aria-hidden="true">
+      <span class="flank" style="left:12%;">&#127878;</span>
+      <span class="flank" style="right:12%; animation-delay:0.9s;">&#127879;</span>
+    </div>
+    <div class="blink" style="text-align:center; margin-bottom:4px;">*** NEW DROPS WHENEVER ***</div>
+    <h1 data-text="REGULUS ARMS">REGULUS ARMS</h1>
+
+    <div class="sub">~ custom uv printed pmags &amp; grips ~ est. in a garage, perfected on the internet,</div><div class="sub"><div class="logo-wrap" tabindex="0">made in OHIO ~
+      <div class="questpopup">
+        <div class="questheader">&#9733; NEW LORE UNLOCKED &#9733;</div>
+        <img src="img/ohio.jpeg" alt="Wait it's all Ohio?" loading="lazy" decoding="async">
+        <div class="questfooter">you're in ohio, you just don't realize it yet</div>
+      </div>
+    </div>
+    <div class="badgerow">
+      <span class="starburst">100%<br>UV<br>CURED</span>
+      <span class="starburst">NOT<br>A<br>STICKER</span>
+      <span class="starburst">MADE<br>FOR<br>NERDS</span>
+    </div>
+    <div class="xmas-ground" aria-hidden="true">
+      <span class="tree-big" style="left:6px;">&#127876;</span>
+      <span class="snowman" style="left:62px;">&#9731;&#65039;</span>
+      <span class="present" style="left:112px;">&#127873;</span>
+      <span class="present hide-sm" style="left:140px; bottom:12px;">&#127873;</span>
+      <span class="tree-small" style="left:172px;">&#127876;</span>
+      <span class="tree-small" style="right:172px;">&#127876;</span>
+      <span class="present hide-sm" style="right:140px; bottom:12px;">&#127873;</span>
+      <span class="present" style="right:112px;">&#127873;</span>
+      <span class="snowman" style="right:62px;">&#9731;&#65039;</span>
+      <span class="tree-big" style="right:6px;">&#127876;</span>
+      <div class="xmas-snowbank"></div>
+    </div>
+    <div class="ny-ground" aria-hidden="true">
+      <span class="big" style="left:10px;">&#127870;</span>
+      <span class="small" style="left:70px;">&#129346;</span>
+      <span class="small" style="left:116px;">&#127881;</span>
+      <span class="ny-year" id="nyYear">&#9733; HAPPY NEW YEAR &#9733;</span>
+      <span class="small" style="right:116px;">&#127882;</span>
+      <span class="small" style="right:70px;">&#129346;</span>
+      <span class="big" style="right:10px;">&#127870;</span>
+      <div class="ny-tinsel"></div>
+    </div>
+  </div>
+  <div class="layout">
+    <div class="row">
+      <div class="sidebar">
+        
+        <div class="logo-wrap" tabindex="0">
+          <h3>SITE MAP</h3>
+          <div class="questpopup">
+          <div class="questheader">&#9733; NEW LORE UNLOCKED &#9733;</div>
+          <center>In cartography, a map is a two-dimensional representation of the Earth's surface depicting the spatial layout of geographical features. Depending on its purpose, it may also display information such as climatic, demographic, or socio-economic data. The term "map" is also used for depictions of celestial bodies, or in a figurative sense to designate a condensed representation of information or relationships.</center>
+          <div class="questfooter">you should know what a map is</div>
+            </div>
+        </div>
+        <ul class="navlist">
+          <li><a href="#home">Home.html</a></li>
+          <li><a href="#gallery">Gallery.html</a></li>
+          <li><a href="#pricing">Order Info</a></li>
+          <li><a href="https://pmag30customizer.regulusarms.com/" target="_blank" rel="noopener">PMag 30 Customizer</a></li>
+          <li><a href="https://1911gripcustomizer.regulusarms.com/" target="_blank" rel="noopener">1911 Grip Customizer</a></li>
+          <li><a href="https://custom.regulusarms.com/" target="_blank" rel="noopener">Cosmetic Items Listings</a></li>
+          <li><a href="batch-schedule.html">Batch Schedule</a></li>
+          <li><a href="technology.html">Technology</a></li>
+          <li><a href="nsfw.html">Adult Content Policy</a></li>
+          <li><a href="other-restrictions.html">Other Restrictions</a></li>
+          <li><a href="pgp.html">PGP Key</a></li>
+        </ul>
+        <h3>NOW PRINTING</h3>
+        <div class="counterbox">
+          <div class="odometer" id="hitcounter">004312</div>
+          <div style="font-size:11px; color:#ffff00;">mags printed since 1998*</div>
+          <div style="font-size:9px; color:#888;">*not really 1998</div>
+        </div>
+        <div class="webring">
+          <b>&#9733; GUNRING &#9733;</b><br>
+          part of the Custom Firearms Art Webring<br>
+          [ &lt;&lt; prev ] [ random ] [ next &gt;&gt; ]
+        </div>
+      </div>
+      <div class="mainbar" id="home">
+      <div class="logo-wrap" tabindex="0">
+      <h2 class="section">ABOUT THE SHOP</h2>
+      <div class="questpopup">
+        <div class="questheader">&#9733; NEW LORE UNLOCKED &#9733;</div>
+        <img src="img/regulus.png" alt="Marcus Atilius Regulus - the general behind the name" loading="lazy" decoding="async">
+        <div class="questfooter">hover away, general, your story is safe</div>
+      </div>
+    </div>
+        <p>
+          Regulus Arms specializes in firearm customization and
+          manufacturing, offering precision laser engraving, high-quality
+          UV printing on PMAGs, pistol grips, and other firearm accessories,
+          as well as manufacturing AR-15 lower receivers. Our UV printing
+          isn't a sticker or wrap &mdash; it's printed directly onto the
+          surface with durable UV-cured inks for a vibrant, long-lasting
+          finish, while our laser engraving creates crisp, permanent
+          markings on metal.
+        </p>
+        <hr class="hr90">
+        <h2 class="section" id="backlog">BATCH STATUS</h2>
+        <div class="backlogbox">
+          <div class="alarmclock" id="backlogClock"><!-- batch clock: text per style mode is in batchThemes in the batch clock script -->
+            <div class="bellrow" id="batchIcon">&#9200;</div>
+            <div class="batchstatus" id="batchStatus">CHECKING THE PRINTER...</div>
+            <div class="clockdigits" id="backlogDigits">CALCULATING...</div>
+            <div class="clocklabel" id="backlogLabel">TIME UNTIL THE NEXT BATCH CUTOFF</div>
+            <div class="batchlink"><a href="batch-schedule.html">how batches work &raquo;</a></div>
+          </div>
+          <div class="alarmclock backlog-offline" id="backlogOffline" style="box-shadow:0 0 22px rgba(255,255,0,0.5);">
+            <div class="xmas-snowcap xmas-only"></div>
+            <div class="bellrow normal-only">&#128295;</div>
+            <div class="bellrow xmas-only">&#127876;&#128295;&#127873;</div>
+            <div class="maint-title">UV PRINTER MAINTENANCE</div>
+            <div class="clocklabel">all custom items are currently unavailable as we wait for parts</div>
+            <div class="elf-note xmas-only">&#127877; santa's elves are working on the printer &mdash; parts are on the sleigh &#128759;</div>
+          </div>
+          <div class="alarmclock backlog-thanksgiving" id="backlogThanksgiving">
+            <div class="bellrow">&#127810;&#129411;&#129383;</div>
+            <div class="maint-title">CLOSED FOR THANKSGIVING</div>
+            <div class="clocklabel">we are temporarily not accepting orders &mdash; we're off eating turkey and will be back soon!</div>
+            <div class="tg-note normal-only">&#127809; leave room for pie &#129383;</div>
+            <div class="tg-note xmas-only">&#127876; we'll be back in time for christmas orders &#127873;</div>
+          </div>
+          <div class="alarmclock backlog-vacation" id="backlogVacation" style="box-shadow:0 0 22px rgba(255,255,0,0.5);">
+            <div class="bellrow">&#127796;</div>
+            <div class="maint-title">GONE ON VACATION</div>
+            <div class="clocklabel">we are temporarily not accepting orders &mdash; we will be back soon!</div>
+          </div>
+        </div>
+        <hr class="hr90">
+        <h2 class="section" id="gallery">GALLERY.HTML</h2>
+        <p>a few recent pieces fresh off the printer:</p>
+        <div class="gallery" id="gallery-photos"></div>
+        <p style="text-align:center; font-size:12px; color:#00ffff;">
+          got a theme in mind? we can do full custom art &mdash; anime, manga panel UV prints,
+          americana, movie homages, your OC, your unit patch, your dog, anime waifus.  send a ref pic.
+        </p>
+        <hr class="hr90">
+        <h2 class="section" id="pricing">ORDER INFO</h2>
+        <div class="sale-banner sale-halloween">
+          <div class="logo-wrap" tabindex="0">
+            <div class="sale-title">&#127875; HALLOWEEN SPOOKY SALE &#127875;</div>
+            <div class="questpopup">
+              <div class="questheader">&#9733; NEW LORE UNLOCKED &#9733;</div>
+              <center style="color:#ff9900;">The Halloween Spooky Sale is only on GunBroker.</center>
+              <div class="questfooter">&#128123;</div>
+            </div>
+          </div>
+          <div class="sale-sub">&#129415; frightfully low prices on custom grip sets &mdash; while the spirits last &#128123;</div>
+        </div>
+        <div class="sale-banner sale-christmas">
+          <div class="logo-wrap" tabindex="0">
+            <div class="sale-title">&#127876; CHRISTMAS SALE &#127876;</div>
+            <div class="questpopup">
+              <div class="questheader">&#9733; NEW LORE UNLOCKED &#9733;</div>
+              <center style="color:#ff3333;">The Christmas Sale is only on GunBroker.</center>
+              <div class="questfooter">&#127877;</div>
+            </div>
+          </div>
+          <div class="sale-sub">&#127873; jolly low prices on custom grip sets &mdash; while supplies last &#10052;</div>
+        </div>
+        <div class="sale-banner sale-newyears">
+          <div class="logo-wrap" tabindex="0">
+            <div class="sale-title">&#127878; NEW YEAR'S SALE &#127878;</div>
+            <div class="questpopup">
+              <div class="questheader">&#9733; NEW LORE UNLOCKED &#9733;</div>
+              <center style="color:#ffd700;">The New Year's Sale is only on GunBroker.</center>
+              <div class="questfooter">&#129346;</div>
+            </div>
+          </div>
+          <div class="sale-sub">&#127881; ring in the new year with low prices on custom grip sets &mdash; while supplies last &#127882;</div>
+        </div>
+        <table class="pricelist">
+          <tr><th>ITEM</th><th>PRICE</th></tr>
+          <tr><td>Custom 1911 Pistol Grip Set</td><td><span class="price has-sale">$21+S&amp;H</span><span class="sale-price">$17.76+S&amp;H</span><span class="offline-msg">UNAVAILABLE</span></td></tr>
+          <tr><td>Custom Beretta M9/92 Pistol Grip Set</td><td><span class="price has-sale">$27+S&amp;H</span><span class="sale-price">$19.99+S&amp;H</span><span class="offline-msg">UNAVAILABLE</span></td></tr>
+          <tr><td>Regulus Arms AR-15 Lower Receiver</td><td class="unavail oos">OUT OF STOCK</td></tr>
+        </table>
+        <p style="font-size:12px; color:#ff9900;">
+          <span class="blink">&#9888;</span> check the listing for available designs, or use the customization tools in the sitemap to make a layout for your design.
+        </p>
+        <div class="order-btn" style="text-align:center; margin:14px 0;">
+          <a href="https://custom.regulusarms.com/" target="_blank" rel="noopener" style="
+            background:#00ff66; color:#000; font-weight:bold; font-size:20px;
+            padding:10px 24px; border:4px outset #00ff66; text-decoration:none;
+            display:inline-block;">
+            &#9889; ORDER HERE &#9889;
+          </a>
+        </div>
+        <p style="text-align:center; margin:0 0 14px 0;">&#128197; custom orders are made in weekly batches &mdash; <a href="batch-schedule.html">read the batch schedule</a> before you buy!</p>
+        <div class="orderflow" style="display:none;"><!-- ordering update box: set style="" (remove display:none) to show again -->
+          <h3>&#9733; ORDERING UPDATE &#9733;</h3>
+          <p style="margin:0;">Our Square store got suspended, so we're back to running GunBroker as our primary store while we work on getting our own ordering service up and running. Details coming soon &mdash; check back here for updates. Use the <strong>ORDER HERE</strong> button above (or our <a href="https://gb.regulusarms.com" target="_blank" rel="noopener">GunBroker shop</a> directly) to order in the meantime.</p>
+        </div>
+        <hr class="hr90">
+        <h2 class="section" id="guestbook">SIGN OUR GUESTBOOK</h2>
+        <div class="guestbook">
+          <div class="entry"><span class="who">Tex_Reloader88:</span> mag showed up looking cleaner than my actual rifle. 10/10 will order again!!</div>
+          <div class="entry"><span class="who">RangeDayRick:</span> the crane and lotus design is unreal in person, print quality is insane</div>
+          <div class="entry"><span class="who">gunplumber_99:</span> got the mars mag, matches my sand build perfectly. this site rules</div>
+          <div class="entry"><span class="who">anon:</span> <span class="ufo-trigger" id="ufoTrigger" tabindex="0" role="button" aria-label="Open UFO effect">UFOs ARE real</span> and now so is my mag &#128126;</div>
+          <div class="entry"><span class="who">noodle_king:</span> the beef noodle mag lives in my range bag now, no notes</div>
+        </div>
+        <hr class="hr90">
+        <div id="links" style="text-align:center; font-size:12px;">
+          <h2 class="section">WEB LINKS</h2>
+          <p>proud member of these fine internet establishments:</p>
+          <div class="badgerow">
+            <div class="badge88">MADE WITH<br>NOTEPAD</div>
+            <div class="badge88">BEST VIEWED<br>AT 800x600</div>
+            <div class="badge88">100% ORGANIC<br>UV INK</div>
+            <div class="badge88">NO<br>STICKERS<br>EVER</div>
+            <div class="badge88 badge-link" id="koreaBadge" tabindex="0" role="button" aria-label="Open Korea">BEST KOREA</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    &copy; REGULUS ARMS &mdash; regulusarms.com &mdash; this page best experienced with the sound on<br>
+    <span class="blink">UNDER CONSTRUCTION FOREVER</span> &mdash; last updated: whenever we feel like it<br>
+    <a href="batch-schedule.html">Batch Schedule</a> &mdash; <a href="technology.html">Technology</a> &mdash; <a href="nsfw.html">Adult Content Policy</a> &mdash; <a href="other-restrictions.html">Other Restrictions</a> &mdash; <a href="pgp.html">PGP Key</a>
+  </div>
+</div>
+
+<audio id="bgm" src="assets/wotf.mp3" loop preload="metadata"></audio>
+<audio id="italyAudio" src="assets/italy.mp3" preload="metadata"></audio>
+<div class="boombox paused" id="boombox">
+  <button id="bgmToggle" type="button" aria-label="Play background music">&#9654;</button>
+  <div class="eq"><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="track">NOW PLAYING:<br>waltz of the flowers</div>
+  <div class="vol">
+    <span>&#128266;</span>
+    <input type="range" id="bgmVolume" min="0" max="100" value="20" aria-label="Volume">
+  </div>
+</div>
+<div class="korea-overlay" id="koreaOverlay" aria-hidden="true">
+  <iframe id="koreaFrame" class="korea-iframe" title="Korea" src="about:blank"></iframe>
+</div>
+<div class="ufo-overlay" id="ufoOverlay" aria-hidden="true">
+  <iframe id="ufoFrame" class="ufo-iframe" title="UFO" src="about:blank"></iframe>
+</div>
+
+<script>
+  (function(){
+    var h1 = document.querySelector('.titleblock h1');
+    if (!h1) return;
+    function scheduleShine(){
+      var delay = 10000 + Math.random() * 30000;
+      setTimeout(function(){
+        h1.classList.add('shine');
+        h1.addEventListener('animationend', function onEnd(){
+          h1.classList.remove('shine');
+          h1.removeEventListener('animationend', onEnd);
+        });
+        scheduleShine();
+      }, delay);
+    }
+    scheduleShine();
+  })();
+
+  (function(){
+    var h1 = document.querySelector('.titleblock h1');
+    var bgm = document.getElementById('bgm');
+    var italy = document.getElementById('italyAudio');
+    if (!h1 || !italy) return;
+    h1.addEventListener('click', function(){
+      if (bgm && !bgm.paused) bgm.pause();
+      italy.currentTime = 0;
+      italy.volume = 0.2;
+      italy.play().catch(function(){});
+    });
+    italy.addEventListener('play', function(){ h1.classList.add('italy-mode'); });
+    italy.addEventListener('pause', function(){ h1.classList.remove('italy-mode'); });
+    italy.addEventListener('ended', function(){ h1.classList.remove('italy-mode'); });
+  })();
+
+  function wirePolaroidPopups(){
+    document.querySelectorAll('.polaroid').forEach(function(card){
+      var img = card.querySelector('.swatch img');
+      if (!img) return;
+      var cal = card.querySelector('.cal');
+      card.tabIndex = 0;
+
+      var popup = document.createElement('div');
+      popup.className = 'questpopup polaroid-popup';
+
+      var bigImg = document.createElement('img');
+      bigImg.src = img.src;
+      bigImg.alt = img.alt;
+      popup.appendChild(bigImg);
+
+      if (cal) {
+        var footer = document.createElement('div');
+        footer.className = 'questfooter';
+        footer.textContent = cal.textContent;
+        popup.appendChild(footer);
+      }
+
+      document.body.appendChild(popup);
+
+      function open(){ popup.classList.add('show'); }
+      function close(){ popup.classList.remove('show'); }
+      card.addEventListener('mouseenter', open);
+      card.addEventListener('mouseleave', close);
+      card.addEventListener('focus', open);
+      card.addEventListener('blur', close);
+    });
+  }
+
+  function buildGallerySlider(){
+    var gallery = document.querySelector('.gallery');
+    if (!gallery) return;
+    var items = Array.prototype.slice.call(gallery.children).filter(function(el){
+      return el.classList.contains('polaroid');
+    });
+    if (!items.length) return;
+
+    var PER_PAGE = 6;
+    var pages = [];
+    for (var i = 0; i < items.length; i += PER_PAGE) pages.push(items.slice(i, i + PER_PAGE));
+
+    var viewport = document.createElement('div');
+    viewport.className = 'gallery-viewport';
+    var track = document.createElement('div');
+    track.className = 'gallery-track';
+
+    pages.forEach(function(pageItems){
+      var page = document.createElement('div');
+      page.className = 'gallery-page';
+      pageItems.forEach(function(item){ page.appendChild(item); });
+      track.appendChild(page);
+    });
+
+    viewport.appendChild(track);
+    gallery.parentNode.replaceChild(viewport, gallery);
+
+    if (pages.length <= 1) return;
+
+    var dotsWrap = document.createElement('div');
+    dotsWrap.className = 'gallery-dots';
+    var current = 0;
+
+    function goTo(idx){
+      current = (idx + pages.length) % pages.length;
+      track.style.transform = 'translateX(-' + (current * 100) + '%)';
+      dots.forEach(function(d, i){ d.classList.toggle('active', i === current); });
+    }
+
+    var dots = pages.map(function(_, idx){
+      var dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'gallery-dot' + (idx === 0 ? ' active' : '');
+      dot.setAttribute('aria-label', 'Go to gallery page ' + (idx + 1));
+      dot.addEventListener('click', function(){ goTo(idx); resetTimer(); });
+      dotsWrap.appendChild(dot);
+      return dot;
+    });
+
+    viewport.parentNode.insertBefore(dotsWrap, viewport.nextSibling);
+
+    var INTERVAL = 4500;
+    var timer = null;
+    function startTimer(){
+      stopTimer();
+      timer = setInterval(function(){ goTo(current + 1); }, INTERVAL);
+    }
+    function stopTimer(){
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+    function resetTimer(){ startTimer(); }
+
+    viewport.addEventListener('mouseenter', stopTimer);
+    viewport.addEventListener('mouseleave', startTimer);
+    viewport.addEventListener('focusin', stopTimer);
+    viewport.addEventListener('focusout', startTimer);
+
+    startTimer();
+  }
+
+  (function(){
+    var GALLERY_DIR = 'img/gallery/';
+    var gallery = document.getElementById('gallery-photos');
+    if (!gallery) return;
+
+    function parseMeta(text){
+      var lines = text.split(/\r\n|\r|\n/);
+      return {
+        spicy: (lines[0] || '').trim().toLowerCase() === 'true',
+        cap: (lines[1] || '').trim(),
+        cal: (lines[2] || '').trim(),
+        alt: (lines[3] || '').trim()
+      };
+    }
+
+    fetch(GALLERY_DIR + 'manifest.json')
+      .then(function(res){ return res.json(); })
+      .then(function(files){
+        return Promise.all(files.map(function(file){
+          var base = file.replace(/\.[^.]+$/, '');
+          return fetch(GALLERY_DIR + base + '.txt')
+            .then(function(res){ return res.text(); })
+            .then(function(text){ return { file: file, meta: parseMeta(text) }; })
+            .catch(function(){ return null; });
+        }));
+      })
+      .then(function(entries){
+        var shuffled = entries.filter(Boolean);
+        for (var i = shuffled.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp;
+        }
+        shuffled.forEach(function(entry){
+          var card = document.createElement('div');
+          card.className = 'polaroid';
+          card.style.setProperty('--r', (Math.random() * 9 - 4.5).toFixed(1) + 'deg');
+
+          if (entry.meta.spicy) {
+            var spicy = document.createElement('div');
+            spicy.className = 'spicy';
+            spicy.textContent = '18+';
+            card.appendChild(spicy);
+          }
+
+          var swatch = document.createElement('div');
+          swatch.className = 'swatch';
+          var img = document.createElement('img');
+          img.src = GALLERY_DIR + entry.file;
+          img.alt = entry.meta.alt;
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          swatch.appendChild(img);
+          card.appendChild(swatch);
+
+          var cap = document.createElement('div');
+          cap.className = 'cap';
+          cap.textContent = entry.meta.cap;
+          card.appendChild(cap);
+
+          var cal = document.createElement('div');
+          cal.className = 'cal';
+          cal.textContent = entry.meta.cal;
+          card.appendChild(cal);
+
+          gallery.appendChild(card);
+        });
+
+        wirePolaroidPopups();
+        buildGallerySlider();
+      })
+      .catch(function(err){
+        console.error('gallery load failed', err);
+      });
+  })();
+
+  (function(){
+    document.querySelectorAll('.starburst').forEach(function(el){
+      el.style.setProperty('--dir', Math.random() < 0.5 ? 1 : -1);
+      el.classList.add('spin-in');
+    });
+  })();
+
+  (function(){
+    var sides = [
+      { el: document.getElementById('atfLeft') },
+      { el: document.getElementById('atfLeft2') },
+      { el: document.getElementById('atfRight') },
+      { el: document.getElementById('atfRight2') }
+    ].filter(function(side){ return !!side.el; });
+    if (!sides.length) return;
+
+    var PROXIMITY = 170;
+    var mouseX = -9999, mouseY = -9999;
+    var ticking = false;
+
+    document.addEventListener('mousemove', function(e){
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(function(){
+          checkProximity();
+          ticking = false;
+        });
+      }
+    });
+
+    sides.forEach(function(side){
+      side.peeking = false;
+      side.spookedUntil = 0;
+
+      function retreat(spooked){
+        side.peeking = false;
+        side.el.classList.remove('peek');
+        if (spooked) {
+          side.el.classList.add('spooked');
+          side.spookedUntil = Date.now() + 4000;
+          setTimeout(function(){
+            side.el.classList.remove('spooked');
+          }, 500);
+        }
+      }
+      side.retreat = retreat;
+
+      function schedulePeek(){
+        var delay = 12000 + Math.random() * 25000;
+        setTimeout(tryPeek, delay);
+      }
+
+      function tryPeek(){
+        if (Date.now() < side.spookedUntil) {
+          setTimeout(tryPeek, 1500);
+          return;
+        }
+        side.el.style.top = (5 + Math.random() * 75) + '%';
+        side.el.classList.remove('spooked');
+        side.el.classList.add('peek');
+        side.peeking = true;
+        setTimeout(function(){
+          retreat(false);
+          schedulePeek();
+        }, 4500 + Math.random() * 2000);
+      }
+
+      schedulePeek();
+    });
+
+    function checkProximity(){
+      sides.forEach(function(side){
+        if (!side.peeking) return;
+        var rect = side.el.getBoundingClientRect();
+        var closestX = Math.max(rect.left, Math.min(mouseX, rect.right));
+        var closestY = Math.max(rect.top, Math.min(mouseY, rect.bottom));
+        var dx = mouseX - closestX;
+        var dy = mouseY - closestY;
+        if (Math.sqrt(dx * dx + dy * dy) < PROXIMITY) {
+          side.retreat(true);
+        }
+      });
+    }
+  })();
+
+  (function(){
+    // BATCH CLOCK: counts down to the weekly order cutoff (Friday 11:59 PM Eastern).
+    // Mon-Fri = batch open, Sat-Sun = printing (new orders go in next weekend's batch).
+    var digits = document.getElementById('backlogDigits');
+    var clock = document.getElementById('backlogClock');
+    var label = document.getElementById('backlogLabel');
+    var statusEl = document.getElementById('batchStatus');
+    var iconEl = document.getElementById('batchIcon');
+    var body = document.body;
+    if (!digits || body.classList.contains('shop-offline') || body.classList.contains('shop-vacation') || body.classList.contains('shop-thanksgiving')) return;
+
+    // Text for each style mode. The first entry whose class is on <body> wins; 'default' is the fallback.
+    // To theme a new mode, add an entry here (any field left out uses the default text).
+    var batchThemes = [
+      { mode: 'newyears-mode', icon: '&#127878;&#9200;&#129346;',
+        open: 'NEW YEAR, NEW BATCH &#129346;', printing: 'POPPING THIS WEEKEND\'S BATCH &#127870;',
+        lastCall: '&#127878; FINAL COUNTDOWN! &#127878;' },
+      { mode: 'christmas-mode', icon: '&#127876;&#9200;&#127873;',
+        open: 'SANTA\'S WORKSHOP IS TAKING ORDERS', printing: 'THE ELVES ARE PRINTING &#127877;',
+        lastCall: '&#128276; LAST CALL FOR THE SLEIGH! &#128276;',
+        openLabel: 'UNTIL THE SLEIGH CUTOFF (FRI 11:59 PM ET) &mdash; ORDER NOW TO MAKE THIS WEEKEND\'S BATCH',
+        printingLabel: 'UNTIL THE NEXT SLEIGH CUTOFF &mdash; NEW ORDERS GO IN NEXT WEEKEND\'S BATCH' },
+      { mode: 'thanksgiving-mode', icon: '&#129411;&#9200;&#129383;',
+        open: 'GOBBLING UP ORDERS', printing: 'THIS WEEKEND\'S BATCH IS IN THE OVEN',
+        lastCall: '&#129411; LAST CALL BEFORE THE OVEN! &#129411;' },
+      { mode: 'summer-mode', icon: '&#9728;&#65039;&#9200;&#127796;',
+        open: 'BATCH OPEN &mdash; SURF\'S UP', printing: 'PRINTING IN THE SUN &#127958;&#65039;',
+        lastCall: '&#127754; LAST WAVE OF THE WEEK! &#127754;' },
+      { mode: 'shop-sale', icon: '&#127875;&#9200;&#128123;',  // shop-sale on its own = Halloween
+        open: 'THE CAULDRON IS OPEN', printing: 'BREWING THIS WEEKEND\'S BATCH &#129497;',
+        lastCall: '&#128128; LAST CALL... IF YOU DARE &#128128;' },
+      { mode: 'default', icon: '&#9200;',
+        open: 'BATCH OPEN', printing: 'NOW PRINTING &#128424;&#65039;',
+        lastCall: '&#9888; LAST CALL! &#9888;',
+        openLabel: 'UNTIL ORDER CUTOFF (FRI 11:59 PM ET) &mdash; ORDER NOW TO MAKE THIS WEEKEND\'S BATCH',
+        printingLabel: 'UNTIL THE NEXT CUTOFF &mdash; NEW ORDERS GO IN NEXT WEEKEND\'S BATCH' }
+    ];
+    var theme = {};
+    var fallback = batchThemes[batchThemes.length - 1];
+    for (var t = 0; t < batchThemes.length; t++) {
+      if (batchThemes[t].mode === 'default' || body.classList.contains(batchThemes[t].mode)) { theme = batchThemes[t]; break; }
+    }
+    function txt(key){ return theme[key] !== undefined ? theme[key] : fallback[key]; }
+    iconEl.innerHTML = txt('icon');
+
+    // Eastern time helpers (handles daylight saving)
+    var etFmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York', hourCycle: 'h23',
+      year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', weekday: 'short'
+    });
+    function etParts(date){
+      var p = {};
+      etFmt.formatToParts(date).forEach(function(x){ p[x.type] = x.value; });
+      return {
+        y: +p.year, mo: +p.month, d: +p.day, h: +p.hour, mi: +p.minute, s: +p.second,
+        wd: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday)
+      };
+    }
+    function etOffset(date){
+      var e = etParts(date);
+      return Date.UTC(e.y, e.mo - 1, e.d, e.h, e.mi, e.s) - Math.floor(date.getTime() / 1000) * 1000;
+    }
+    // next cutoff = the moment Friday 11:59:59 PM ET ends (midnight starting Saturday ET)
+    function nextCutoff(now){
+      var e = etParts(now);
+      var daysToSat = (6 - e.wd + 7) % 7 || 7;
+      var guess = Date.UTC(e.y, e.mo - 1, e.d + daysToSat, 0, 0, 0);
+      var off = etOffset(new Date(guess));
+      return { at: guess - off, weekend: e.wd === 0 || e.wd === 6 };
+    }
+    function pad(n){ return (n < 10 ? '0' : '') + n; }
+    function fmt(ms){
+      var sec = Math.max(0, Math.floor(ms / 1000));
+      var d = Math.floor(sec / 86400); sec %= 86400;
+      var h = Math.floor(sec / 3600); sec %= 3600;
+      var m = Math.floor(sec / 60); sec %= 60;
+      return (d > 0 ? d + 'D ' : '') + pad(h) + ':' + pad(m) + ':' + pad(sec);
+    }
+    function level(ms){
+      if (ms > 2 * 86400000) return 'level-green';
+      if (ms > 86400000) return 'level-yellow';
+      return 'level-red';
+    }
+
+    var current = '';
+    function update(){
+      var now = new Date();
+      var c = nextCutoff(now);
+      var left = c.at - now.getTime();
+      var lv = level(left);
+      var lastCall = !c.weekend && left <= 86400000;
+      digits.textContent = fmt(left);
+      if (lv !== current) {
+        ['level-green', 'level-yellow', 'level-red'].forEach(function(l){
+          digits.classList.remove(l); clock.classList.remove(l); label.classList.remove(l);
+        });
+        digits.classList.add(lv); clock.classList.add(lv); label.classList.add(lv);
+        current = lv;
+      }
+      statusEl.innerHTML = c.weekend ? txt('printing') : lastCall ? txt('lastCall') : txt('open');
+      statusEl.classList.toggle('lastcall', lastCall);
+      label.innerHTML = c.weekend ? txt('printingLabel') : txt('openLabel');
+    }
+
+    // the old "742 YRS" spin, then settle into the live countdown
+    var steps = ['4,819,203 YRS', '392,015 YRS', '17,340 YRS', '742 YRS', '48 MONTHS', '20 WEEKS', '6 WEEKS', '9 DAYS'];
+    var i = 0;
+    function tick(){
+      if (i < steps.length) {
+        digits.textContent = steps[i];
+        digits.classList.remove('flip');
+        void digits.offsetWidth;
+        digits.classList.add('flip');
+        i++;
+        setTimeout(tick, 60 + Math.pow(i / steps.length, 2.4) * 600);
+      } else {
+        digits.classList.add('settle');
+        clock.classList.add('settled');
+        label.classList.add('settle');
+        update();
+        setInterval(update, 1000);
+      }
+    }
+    setTimeout(tick, 400);
+  })();
+
+  (function(){
+    var el = document.getElementById('hitcounter');
+    var n = 4312;
+    setInterval(function(){
+      if (Math.random() < 0.3) n++;
+      el.textContent = String(n).padStart(6,'0');
+    }, 2500);
+  })();
+
+  (function(){
+    var audio = document.getElementById('bgm');
+    var btn = document.getElementById('bgmToggle');
+    var box = document.getElementById('boombox');
+    var vol = document.getElementById('bgmVolume');
+    var trackLabel = box.querySelector('.track');
+    var overlay = document.getElementById('koreaOverlay');
+    var frame = document.getElementById('koreaFrame');
+    var badge = document.getElementById('koreaBadge');
+    var ufoOverlay = document.getElementById('ufoOverlay');
+    var ufoFrame = document.getElementById('ufoFrame');
+    var ufoTrigger = document.getElementById('ufoTrigger');
+
+    var originalSrc = audio.getAttribute('src');
+    var koreaSrc = 'assets/kim.mp3';
+    var koreaActive = false;
+    var wasPlayingBeforeKorea = false;
+    var ufoSrc = 'assets/UFO.mp3';
+    var ufoActive = false;
+    var wasPlayingBeforeUfo = false;
+
+    audio.volume = 0.2;
+
+    // Web Audio analyser on the real <audio> element, so korea.html (embedded
+    // as an iframe) can pull true frequency data instead of faking a pulse.
+    var analyser = null;
+    var freqData = null;
+    var actx = null;
+    var bassRange = null;
+    var trebleRange = null;
+    try {
+      var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      actx = new AudioContextClass();
+      var source = actx.createMediaElementSource(audio);
+      analyser = actx.createAnalyser();
+      analyser.fftSize = 1024;
+      source.connect(analyser);
+      analyser.connect(actx.destination);
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+
+      var nyquist = actx.sampleRate / 2;
+      var hzPerBin = nyquist / freqData.length;
+      bassRange = [0, Math.max(1, Math.ceil(250 / hzPerBin))];
+      trebleRange = [Math.floor(4000 / hzPerBin), freqData.length];
+    } catch (e) {
+      analyser = null;
+    }
+
+    function bandLevel(range) {
+      var sum = 0, count = 0;
+      for (var i = range[0]; i < range[1] && i < freqData.length; i++) {
+        sum += freqData[i];
+        count++;
+      }
+      return count ? (sum / count) / 255 : 0;
+    }
+
+    window.getKoreaAudioLevel = function(band){
+      if (!analyser) return null;
+      analyser.getByteFrequencyData(freqData);
+      return bandLevel(band === 'treble' ? trebleRange : bassRange);
+    };
+
+    function playAudio(){
+      if (actx && actx.state === 'suspended') actx.resume().catch(function(){});
+      return audio.play();
+    }
+
+    function setPlayingUI(isPlaying) {
+      btn.innerHTML = isPlaying ? '&#10074;&#10074;' : '&#9654;';
+      box.classList.toggle('paused', !isPlaying);
+    }
+
+    audio.addEventListener('play', function(){ setPlayingUI(true); });
+    audio.addEventListener('pause', function(){ setPlayingUI(false); });
+
+    function openKorea(){
+      if (ufoActive) closeUfo(false);
+      wasPlayingBeforeKorea = !audio.paused;
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      frame.src = 'korea.html';
+      if (audio.getAttribute('src') !== koreaSrc) {
+        audio.pause();
+        audio.loop = false;
+        audio.src = koreaSrc;
+        audio.currentTime = 0;
+        trackLabel.innerHTML = 'NOW PLAYING:<br>kim.mp3';
+      }
+      koreaActive = true;
+      playAudio().catch(function(){});
+    }
+
+    function closeKorea(resumePlayback){
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      frame.src = 'about:blank';
+      koreaActive = false;
+      audio.pause();
+      audio.loop = true;
+      audio.src = originalSrc;
+      audio.currentTime = 0;
+      trackLabel.innerHTML = 'NOW PLAYING:<br>music.ogg';
+      if (resumePlayback && wasPlayingBeforeKorea) {
+        playAudio().catch(function(){});
+      } else {
+        setPlayingUI(false);
+      }
+    }
+
+    function openUfo(){
+      if (koreaActive) closeKorea(false);
+      wasPlayingBeforeUfo = !audio.paused;
+      ufoOverlay.classList.add('open');
+      ufoOverlay.setAttribute('aria-hidden', 'false');
+      ufoFrame.src = 'ufo.html';
+      if (audio.getAttribute('src') !== ufoSrc) {
+        audio.pause();
+        audio.loop = false;
+        audio.src = ufoSrc;
+        audio.currentTime = 0;
+        trackLabel.innerHTML = 'NOW PLAYING:<br>UFO.mp3';
+      }
+      ufoActive = true;
+      playAudio().catch(function(){});
+    }
+
+    function closeUfo(resumePlayback){
+      ufoOverlay.classList.remove('open');
+      ufoOverlay.setAttribute('aria-hidden', 'true');
+      ufoFrame.src = 'about:blank';
+      ufoActive = false;
+      audio.pause();
+      audio.loop = true;
+      audio.src = originalSrc;
+      audio.currentTime = 0;
+      trackLabel.innerHTML = 'NOW PLAYING:<br>music.ogg';
+      if (resumePlayback && wasPlayingBeforeUfo) {
+        playAudio().catch(function(){});
+      } else {
+        setPlayingUI(false);
+      }
+    }
+
+    badge.addEventListener('click', openKorea);
+    badge.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openKorea();
+      }
+    });
+
+    ufoTrigger.addEventListener('click', openUfo);
+    ufoTrigger.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openUfo();
+      }
+    });
+
+    overlay.addEventListener('click', function(e){
+      if (e.target === overlay) closeKorea(true);
+    });
+
+    ufoOverlay.addEventListener('click', function(e){
+      if (e.target === ufoOverlay) closeUfo(true);
+    });
+
+    audio.addEventListener('ended', function(){
+      if (koreaActive) closeKorea(true);
+      else if (ufoActive) closeUfo(true);
+    });
+
+    function tryAutoplay() {
+      var p = audio.play();
+      if (p && p.then) {
+        p.then(function(){ setPlayingUI(true); })
+         .catch(function(){
+            setPlayingUI(false);
+            // most browsers block audio autoplay until the visitor
+            // interacts with the page - start on their first click/key
+            var startOnInteract = function(){
+              audio.play().then(function(){ setPlayingUI(true); }).catch(function(){});
+              document.removeEventListener('click', startOnInteract);
+              document.removeEventListener('keydown', startOnInteract);
+            };
+            document.addEventListener('click', startOnInteract, { once: true });
+            document.addEventListener('keydown', startOnInteract, { once: true });
+         });
+      }
+    }
+    //tryAutoplay();
+
+    btn.addEventListener('click', function(){
+      if (audio.paused) {
+        playAudio().then(function(){ setPlayingUI(true); }).catch(function(){});
+      } else {
+        audio.pause();
+        setPlayingUI(false);
+        if (koreaActive) closeKorea(false);
+        else if (ufoActive) closeUfo(false);
+      }
+    });
+
+    vol.addEventListener('input', function(){
+      audio.volume = vol.value / 100;
+    });
+  })();
+</script>
+</body>
+</html>
