@@ -261,7 +261,7 @@
   <div class="mainbar">
     <h2 class="section">BECAUSE COMPUTERS ARE WEAPONS</h2>
     <div class="policy">
-      <div class="bigquote">EVERY COMPUTER IS A WEAPON.<br>WE JUST MAKE SURE YOURS IS POINTED THE RIGHT WAY.</div>
+      <div class="bigquote">EVERY COMPUTER IS A WEAPON.<br>IF YOU CAN'T SEE THAT, YOU NEED TO ORIENT YOURSELF TO THAT VIEW.</div>
       <p>An arms company makes tools that let regular people defend what's theirs. In 2026, most of what's yours lives on a hard drive: your photos, your records, your messages, your business. The computer is where the fight actually happens.</p>
       <p>Strong encryption was literally classified as a <strong>munition</strong> by the US government in the 90s, and you needed an export license to ship it overseas. People printed cryptography source code in books and on t-shirts to make the point that code is speech. We think they were right on both counts: code is speech, and code is arms.</p>
       <p>So we build software the same way we build everything else: in-house, open, and meant to be owned by the person using it. No subscriptions, no telemetry, no cloud account. Everything is <strong>MIT licensed</strong>, so you can read every line, build it yourself, and keep it forever.</p>
@@ -272,6 +272,18 @@
 
     <h2 class="section">OUR ARSENAL</h2>
     <div class="policy">
+      <div class="repo">
+        <h3>&#128225; BAOFENG MEMORY CORRUPTION &mdash; YOUR RADIO IS A COMPUTER TOO</h3>
+        <span class="lang">C-SKY firmware</span><span class="lang">QEMU emulation</span><span class="lang">open research</span>
+        <p>The Baofeng DM-32 / DM-32UV is one of the most common cheap digital handheld radios in the world. It's also a little computer &mdash; and a <strong>single crafted transmission</strong> can take it over. A radio that's merely powered on and listening runs attacker-controlled code with <strong>no cable, no physical access, and nothing the owner has to click</strong>.</p>
+        <p>Once that code is running, it drives the radio's own built-in functions. An attacker can spoof the screen, force the radio to key up and transmit, silently switch on the microphone and <strong>stream the room over the air</strong> (a handheld turned into a bug), leak the radio's GPS position, rewrite the firmware flash so the tampering <strong>survives a power cycle</strong>, and even make one compromised radio attack the next &mdash; so the exploit can <strong>spread radio to radio</strong>.</p>
+        <p>This whitepaper is an <strong>independent verification</strong>: the exploit was rebuilt against the genuine stock firmware inside an emulator, nine distinct behaviors reproduced end to end, and a stale fingerprint in the project's own records was tracked down and fixed. The manufacturer's own firmware downloads were then scanned, <strong>including the newest versions</strong> &mdash; the vulnerable code is still there.</p>
+        <div class="noteblock">
+          <strong>To be clear:</strong> this is memory corruption in specific firmware &mdash; not a vendor backdoor, and not every radio ever made. An attacker still needs radio gear in range, transmitting to a radio that's on and set to receive. We publish it because the people carrying these radios deserve to know what their hardware can be made to do.
+        </div>
+        <p>&raquo; <a href="https://github.com/RegulusArms/BaoFengMemoryCorruption" target="_blank" rel="noopener">github.com/RegulusArms/BaoFengMemoryCorruption</a> &mdash; <a href="https://github.com/RegulusArms/BaoFengMemoryCorruption/blob/main/WHITEPAPER-verification.md" target="_blank" rel="noopener">read the verification whitepaper</a></p>
+      </div>
+
       <div class="repo">
         <h3>&#128274; PNP &mdash; ENCRYPTION THAT SURVIVES P = NP</h3>
         <span class="lang">C11, libc only</span><span class="lang">Debian / Ubuntu / Mint</span><span class="lang">MIT</span>
@@ -300,7 +312,7 @@ pnp --sources          # shows which hardware random sources you have</div>
       </div>
 
       <div class="noteblock">
-        <strong>Heads up:</strong> both projects are early alpha. Expect rough edges, and back up anything you care about before trusting it to new software. Found a bug? Open an issue on GitHub.
+        <strong>Heads up:</strong> pnp and Kestrel are early alpha. Expect rough edges, and back up anything you care about before trusting it to new software. Found a bug? Open an issue on GitHub.
       </div>
     </div>
     <hr class="hr90">
