@@ -964,6 +964,25 @@
     font-style: italic;
   }
   .christmas-mode .backlog-vacation .vac-note.xmas-only { color: #99ffbb; }
+  /* new year's mode vacation box: midnight party */
+  .newyears-mode .backlog-vacation .normal-only { display: none; }
+  .newyears-mode .alarmclock.backlog-vacation {
+    background: linear-gradient(180deg, #05051a, #1a0b3d);
+    border-color: #ffd700;
+    box-shadow: 0 0 24px rgba(255,215,0,0.55), 0 0 12px rgba(255,79,216,0.4) inset !important; /* beats the inline glow */
+  }
+  .newyears-mode .backlog-vacation .bellrow { font-size: 26px; letter-spacing: 6px; }
+  .newyears-mode .backlog-vacation .maint-title {
+    color: #ffd700;
+    text-shadow: 0 0 8px #ffd700, 0 0 20px #ff4fd8;
+  }
+  .newyears-mode .backlog-vacation .clocklabel { color: #ffffff; }
+  .newyears-mode .backlog-vacation .vac-note {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #66e0ff;
+    font-style: italic;
+  }
   /* sale mode: add class "shop-sale" to <body> (offline/vacation still win) */
   table.pricelist .sale-price,
   .sale-banner { display: none; }
@@ -1048,7 +1067,9 @@
     animation: blinker 1s step-start infinite;
   }
   /* christmas mode maintenance box: santa's workshop */
-  .xmas-only { display: none; }
+  /* !important: .alarmclock .bellrow sets its own display and would show these in every mode */
+  body:not(.christmas-mode) .xmas-only,
+  body:not(.newyears-mode) .ny-only { display: none !important; }
   .christmas-mode .backlog-offline .xmas-only { display: block; }
   .christmas-mode .backlog-offline .normal-only { display: none; }
   .christmas-mode .alarmclock.backlog-offline {
@@ -1563,7 +1584,7 @@
   }
 </style>
 </head>
-<body class="christmas-mode shop-vacation"><!-- add class="shop-offline" for UV printer maintenance, class="shop-vacation" to stop taking orders, class="shop-thanksgiving" to stop taking orders for thanksgiving, class="shop-sale" for sale prices, or class="christmas-mode" for the christmas floaters (with shop-sale it becomes the christmas sale), or class="newyears-mode" for new year's (with shop-sale it becomes the new year's sale; wins over christmas-mode) -->
+<body class="newyears-mode shop-vacation"><!-- add class="shop-offline" for UV printer maintenance, class="shop-vacation" to stop taking orders, class="shop-thanksgiving" to stop taking orders for thanksgiving, class="shop-sale" for sale prices, or class="christmas-mode" for the christmas floaters (with shop-sale it becomes the christmas sale), or class="newyears-mode" for new year's (with shop-sale it becomes the new year's sale; wins over christmas-mode) -->
 <div class="starfield-a" aria-hidden="true"></div>
 <div class="starfield-b" aria-hidden="true"></div>
 <div class="bg-floaters" aria-hidden="true">
@@ -1854,11 +1875,14 @@
             <div class="xmas-snowcap xmas-only"></div>
             <div class="bellrow normal-only">&#127796;</div>
             <div class="bellrow xmas-only">&#127876;&#127796;&#127873;</div>
+            <div class="bellrow ny-only">&#127878;&#129346;&#127881;</div>
             <div class="maint-title">GONE ON VACATION</div>
             <div class="clocklabel normal-only">we are temporarily not accepting orders &mdash; we will be back soon!</div>
             <div class="clocklabel xmas-only">we are temporarily not accepting orders &mdash; off on a winter sleigh trip, back after the holidays!</div>
+            <div class="clocklabel ny-only">we are temporarily not accepting orders &mdash; out ringing in the new year, we will be back soon!</div>
             <div class="vac-note normal-only">&#127796; see you when we're back from the beach &#128053;</div>
             <div class="vac-note xmas-only">&#127876;&#129346; will be back thoon! &mdash; leave some cookies out! &#128759;</div>
+            <div class="vac-note ny-only">&#127870; happy new year! &mdash; see you after the confetti is swept up &#127882;</div>
           </div>
         </div>
         <hr class="hr90">
@@ -1958,12 +1982,12 @@
   </div>
 </div>
 
-<audio id="bgm" src="assets/wotf.mp3" loop preload="metadata"></audio>
+<audio id="bgm" src="assets/auld-lang-syne.mp3" loop preload="metadata"></audio>
 <audio id="italyAudio" src="assets/italy.mp3" preload="metadata"></audio>
 <div class="boombox paused" id="boombox">
   <button id="bgmToggle" type="button" aria-label="Play background music">&#9654;</button>
   <div class="eq"><span></span><span></span><span></span><span></span><span></span></div>
-  <div class="track">NOW PLAYING:<br>waltz of the flowers</div>
+  <div class="track">NOW PLAYING:<br>auld lang syne</div>
   <div class="vol">
     <span>&#128266;</span>
     <input type="range" id="bgmVolume" min="0" max="100" value="20" aria-label="Volume">
